@@ -1,0 +1,17 @@
+article_id,article_url,beautifulsoup_levenshtein_distance,beautifulsoup_sequence_matcher_distance,newspaper_levenshtein_distance,newspaper_sequence_matcher_distance,newsplease_levenshtein_distance,newsplease_sequence_matcher_distance,scrapy_levenshtein_distance,scrapy_sequence_matcher_distance,selenium_chrome_levenshtein_distance,selenium_chrome_sequence_matcher_distance,selenium_firefox_levenshtein_distance,selenium_firefox_sequence_matcher_distance
+1,https://www.theguardian.com/us-news/2026/oct/13/elon-musk-political-donor-midterm-elections,219,0.0351,113,0.0184,113,0.0184,219,0.0351,219,0.0351,219,0.0351
+2,https://www.theguardian.com/technology/2026/oct/13/apple-new-smart-home-device-ai,218,0.0405,114,0.0216,114,0.0216,218,0.0405,218,0.0405,218,0.0405
+3,https://www.euronews.com/2026/10/13/eu-advances-ukraine-accession-as-hungary-lifts-veto-paving-way-for-zelenskyy-magyar-meetin,306,0.0383,238,0.0296,,,306,0.0383,306,0.0383,306,0.0383
+4,https://www.euronews.com/2026/10/13/anthropic-warns-ai-will-soon-self-replicate-and-spread-beyond-data-centres,234,0.0437,234,0.0437,,,234,0.0437,234,0.0437,,
+5,https://www.france24.com/en/europe/20261013-russia-pounds-ukrainian-cities-spares-energy-targets-for-first-time-since-trump-ceasefire,,,632,0.0908,,,,,,,,
+6,https://www.france24.com/en/france/20261013-tens-of-thousands-rally-across-france-as-high-school-protests-gather-strength,,,550,0.0579,,,,,,,,
+7,https://www.dw.com/en/ukraine-allies-in-poland-after-starlink-sabotage-trump-diesel-deal/a-79653869,522,0.0466,242,0.0221,242,0.0221,,,522,0.0466,522,0.0466
+8,https://www.dw.com/en/uk-students-call-for-school-uniforms-to-be-banned-in-pornography/a-79554324,128,0.0211,238,0.04,238,0.04,,,128,0.0211,128,0.0211
+9,https://techcrunch.com/2026/10/13/flox-intelligence-is-building-ai-to-keep-wildlife-away-from-trains-airports-and-roads/,2,0.0002,0,0.0,0,0.0,2,0.0002,,,,
+10,https://techcrunch.com/2026/10/13/mit-startup-says-it-can-turn-diesel-trucks-into-cheaper-hydrogen-haulers-see-it-at-disrupt/,2,0.0003,211,0.0297,211,0.0297,2,0.0003,2,0.0003,,
+11,https://www.theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack,639,0.0466,735,0.0553,735,0.0553,639,0.0466,639,0.0466,639,0.0466
+12,https://www.theguardian.com/world/2026/nov/02/hackers-fake-nuclear-chemical-threat-alert-kyiv-ukraine-emergency-app,428,0.0438,275,0.0286,275,0.0286,428,0.0438,428,0.0438,428,0.0438
+13,https://www.euronews.com/2026/11/02/ukraine-to-channel-up-to-1bn-in-eu-loans-into-joint-defence-projects,300,0.0665,300,0.0665,300,0.0665,300,0.0665,300,0.0665,300,0.0665
+14,https://www.euronews.com/2026/11/02/why-are-supermarket-fridges-connected-to-the-internet,407,0.0607,333,0.0498,333,0.0498,407,0.0607,407,0.0607,407,0.0607
+15,https://www.bbc.com/news/articles/cmg47p3edv4do,569,0.0441,566,0.0482,566,0.0482,,,569,0.0441,569,0.0441
+16,https://www.bbc.com/news/articles/cq1kd1nee80eo,1930,0.1778,2395,0.2201,2395,0.2201,,,1930,0.1778,1930,0.1778
