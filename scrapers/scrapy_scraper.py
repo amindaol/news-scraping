@@ -1,3 +1,4 @@
+
 import csv
 from pathlib import Path
 
@@ -5,8 +6,9 @@ import scrapy
 from scrapy.crawler import CrawlerProcess
 
 
-INPUT_FILE = Path("data/test_articles.csv")
-OUTPUT_DIR = Path("data/extracted")
+INPUT_FILE = Path("data/input/test_articles.csv")
+EXTRACTIONS_FILE = Path("data/extracted/extracted_articles.csv")
+HTML_FILE = Path("results/html/scrapy_html.csv")
 
 ARTICLE_SELECTORS = {
     "The Guardian": "#maincontent .article-body-commercial-selector",
@@ -28,21 +30,19 @@ class NewsSpider(scrapy.Spider):
         "HTTPERROR_ALLOWED_CODES": [403],
     }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.extraction_results = []
+        self.html_results = []
+
     async def start(self):
-        # Read test articles
         with open(INPUT_FILE, newline="", encoding="utf-8") as file:
             articles = list(csv.DictReader(file))
-
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
         for article in articles:
             article_id = int(article["id"])
             source = article["source"]
             url = article["url"]
-
-            # Remove previous result
-            output_file = OUTPUT_DIR / f"scrapy_{article_id:02d}.txt"
-            output_file.unlink(missing_ok=True)
 
             print(f"Scraping article {article_id}: {source}", flush=True)
 
@@ -61,6 +61,17 @@ class NewsSpider(scrapy.Spider):
             print(f"  Article {article_id}: HTTP {response.status}")
             return
 
+        # Measure retrieved HTML before extracting article text
+        html_length = len(response.text)
+
+        self.html_results.append({
+            "article_id": article_id,
+            "method": "scrapy",
+            "html_length": html_length,
+        })
+
+        print(f"  Article {article_id}: Retrieved HTML: {html_length} characters")
+
         # Select article body based on website HTML structure
         selector = ARTICLE_SELECTORS.get(source, "article")
         article = response.css(selector)
@@ -69,9 +80,8 @@ class NewsSpider(scrapy.Spider):
             print(f"  Article {article_id}: Article body not found!")
             return
 
-        # Extract all text inside each paragraph, including nested elements
+        # Extract text from paragraphs, including nested elements
         paragraphs = article.css("p")
-
         extracted_paragraphs = []
 
         for paragraph in paragraphs:
@@ -87,14 +97,50 @@ class NewsSpider(scrapy.Spider):
 
         text = "\n\n".join(extracted_paragraphs)
 
-        # Save extracted article
-        output_file = OUTPUT_DIR / f"scrapy_{article_id:02d}.txt"
-        output_file.write_text(text, encoding="utf-8")
+        self.extraction_results.append({
+            "article_id": article_id,
+            "method": "scrapy",
+            "text": text,
+        })
 
         print(f"  Article {article_id}: Saved {len(text.split())} words")
 
     def handle_error(self, failure):
         print(f"  Request failed: {failure.value}")
+
+    def closed(self, reason):
+        # Replace previous Scrapy extractions
+        with EXTRACTIONS_FILE.open("r", newline="", encoding="utf-8") as file:
+            existing = list(csv.DictReader(file))
+
+        existing = [
+            row for row in existing
+            if row["method"] != "scrapy"
+        ]
+
+        existing.extend(self.extraction_results)
+
+        with EXTRACTIONS_FILE.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(
+                file,
+                fieldnames=["article_id", "method", "text"],
+            )
+            writer.writeheader()
+            writer.writerows(existing)
+
+        # Save HTML measurements
+        HTML_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+        with HTML_FILE.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(
+                file,
+                fieldnames=["article_id", "method", "html_length"],
+            )
+            writer.writeheader()
+            writer.writerows(self.html_results)
+
+        print(f"Saved HTML measurements to {HTML_FILE}")
+        print(f"Saved Scrapy extractions to {EXTRACTIONS_FILE}")
 
 
 if __name__ == "__main__":

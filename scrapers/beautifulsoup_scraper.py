@@ -4,9 +4,10 @@ from bs4 import BeautifulSoup
 from pathlib import Path
 
 # Paths
-input_file = Path("data/test_articles.csv")
-output_dir = Path("data/extracted")
-output_dir.mkdir(parents=True, exist_ok=True)
+input_file = Path("data/input/test_articles.csv")
+extractions_file = Path("data/extracted/extracted_articles.csv")
+html_results = []
+extraction_results = []
 
 # CSS selectors based on the HTML structure of each website
 article_selectors = {
@@ -34,11 +35,6 @@ for article_info in articles:
     source = article_info["source"]
     url = article_info["url"]
 
-    output_file = output_dir / f"beautifulsoup_{article_id:02d}.txt"
-
-    # Remove old result to avoid using outdated extractions
-    output_file.unlink(missing_ok=True)
-
     print(f"Scraping article {article_id}: {source}")
 
     try:
@@ -51,6 +47,17 @@ for article_info in articles:
             }
         )
         response.raise_for_status()
+
+        # Record HTML length before extraction
+        html_length = len(response.text)
+
+        html_results.append({
+            "article_id": article_id,
+            "method": "beautifulsoup",
+            "html_length": html_length,
+        })
+
+        print(f"  Retrieved HTML: {html_length} characters")
 
         # Parse HTML
         soup = BeautifulSoup(response.text, "html.parser")
@@ -85,7 +92,11 @@ for article_info in articles:
             continue
 
         # Save extracted text
-        output_file.write_text(text, encoding="utf-8")
+        extraction_results.append({
+            "article_id": article_id,
+            "method": "beautifulsoup",
+            "text": text,
+        })
 
         print(f"  Saved {len(paragraphs)} paragraphs")
         print(f"  Extracted {len(text.split())} words")
@@ -95,5 +106,41 @@ for article_info in articles:
 
     except Exception as error:
         print(f"  Unexpected error: {error}")
+
+
+# Save HTML measurements
+html_output = Path("results/html/beautifulsoup_html.csv")
+html_output.parent.mkdir(exist_ok=True)
+
+with html_output.open("w", newline="", encoding="utf-8") as file:
+    writer = csv.DictWriter(
+        file,
+        fieldnames=["article_id", "method", "html_length"]
+    )
+    writer.writeheader()
+    writer.writerows(html_results)
+
+print(f"Saved HTML measurements to {html_output}")
+
+# Update BeautifulSoup extractions in the shared CSV
+with extractions_file.open("r", newline="", encoding="utf-8") as file:
+    existing = list(csv.DictReader(file))
+
+# Keep results from other methods
+existing = [
+    row for row in existing
+    if row["method"] != "beautifulsoup"
+]
+
+# Add the new BeautifulSoup results
+existing.extend(extraction_results)
+
+with extractions_file.open("w", newline="", encoding="utf-8") as file:
+    writer = csv.DictWriter(
+        file,
+        fieldnames=["article_id", "method", "text"]
+    )
+    writer.writeheader()
+    writer.writerows(existing)
 
 print("Finished scraping!")
