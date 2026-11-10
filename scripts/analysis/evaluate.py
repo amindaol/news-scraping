@@ -8,6 +8,7 @@ from rapidfuzz.distance import Levenshtein
 # Files and folders
 test_file = Path("data/input/test_articles.csv")
 extracted_file = Path("data/extracted/extracted_articles.csv")
+selenium_file = Path("results/selenium_combinations_all_four.csv")
 results_dir = Path("results/evaluation")
 results_dir.mkdir(exist_ok=True)
 
@@ -16,10 +17,15 @@ methods = [
     "newspaper",
     "newsplease",
     "scrapy",
-    "selenium_chrome",
-    "selenium_firefox",
+    "selenium_chrome_beautifulsoup",
+    "selenium_firefox_beautifulsoup",
+    "selenium_chrome_newspaper",
+    "selenium_firefox_newspaper",
+    "selenium_chrome_newsplease",
+    "selenium_firefox_newsplease",
+    "selenium_chrome_scrapy",
+    "selenium_firefox_scrapy",
 ]
-
 
 def normalize(text):
     # Remove differences in whitespace
@@ -30,11 +36,13 @@ def normalize(text):
 with test_file.open("r", encoding="utf-8", newline="") as file:
     articles = list(csv.DictReader(file))
 
-with extracted_file.open("r", encoding="utf-8", newline="") as file:
-    extractions = {
-        (int(row["article_id"]), row["method"]): row["text"]
-        for row in csv.DictReader(file)
-    }
+extractions = {}
+
+for input_file in [extracted_file, selenium_file]:
+    with input_file.open("r", encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            key = (int(row["article_id"]), row["method"])
+            extractions[key] = row["text"]
 
 results = []
 
@@ -130,18 +138,16 @@ for method in methods:
         if successful else 0
     )
 
-    # Failed extractions count as zero
-    overall_lev = (
-        sum(
-            r["levenshtein_similarity"]
-            for r in successful
-        ) / len(method_results)
-        if method_results else 0
+    avg_seq = (
+        sum(r["sequence_matcher_similarity"] for r in successful)
+        / len(successful)
+        if successful else 0
     )
 
     print(
-        f"{method:15} "
-        f"Success: {success_rate:.0%}  "
-        f"Avg similarity: {avg_lev:.3f}  "
-        f"Overall score: {overall_lev:.3f}"
+        f"{method:17} "
+        f"Extraction rate: {success_rate:.0%}  "
+        f"Lev: {avg_lev:.3f}  "
+        f"Seq: {avg_seq:.3f}"
     )
+    

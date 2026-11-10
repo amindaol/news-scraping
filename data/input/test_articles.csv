@@ -1,5 +1,5 @@
 id,source,url,title,ground_truth
-1,The Guardian,https://www.theguardian.com/us-news/2026/oct/13/elon-musk-political-donor-midterm-elections,,"Musk’s midterm donations, mostly for rightwing candidates and causes, surpass his contributions to Trump in 2024
+1,The Guardian,https://www.theguardian.com/us-news/2026/oct/13/elon-musk-political-donor-midterm-elections,Elon Musk becomes biggest donor of US midterms cycle with $366m spent,"Musk’s midterm donations, mostly for rightwing candidates and causes, surpass his contributions to Trump in 2024
 
 Elon Musk has become the biggest political donor of the 2026 US midterm elections cycle, funneling about $366m into political groups and campaigns as he backs conservative candidates and rightwing causes. The world’s richest person has poured more than $276m into politics since July alone, some of the most rapid political spending in US history. He’s targeting key races that will determine which party controls the US Senate.
 
@@ -16,7 +16,7 @@ Other blockbuster Musk contributions include $76m for America Pac, $20m for the 
 Some of Musk’s money is going to advertising and messaging campaigns that focus on anti-transgender rhetoric and accuse Democratic candidates of being radical socialists. Musk has long used X, the social media platform he owns, to target his political opponents, push election misinformation and attack trans rights. Over the weekend, he reposted a video from America Pac that showed Talarico’s previous statements on gender, calling it “madness”.
 
 Musk’s immense spending involves some of the largest political donations in US history, but is still only a tiny fraction of his nearly $1tn wealth. The $366m in midterms spending represents about less than 0.04% of his net worth."
-2,The Guardian,https://www.theguardian.com/technology/2026/oct/13/apple-new-smart-home-device-ai,,"New products from Apple include the HomeView, an iPad-like device that acts as a hub for other smart home gadgets
+2,The Guardian,https://www.theguardian.com/technology/2026/oct/13/apple-new-smart-home-device-ai,Apple unveils new smart home devices that showcase upgraded Siri AI,"New products from Apple include the HomeView, an iPad-like device that acts as a hub for other smart home gadgets
 
 Apple on Tuesday began showing off a ⁠new round of smart home products, including an iPad-like device dubbed the HomeView, meant to hang on walls or perch on tabletops ⁠and act as a hub for other smart home devices.
 
@@ -37,7 +37,7 @@ Apple first released its Home app to control smart gadgets in 2016, ⁠with Home
 The HomeView device includes a revamped version of Siri AI, the company announced. An Apple press release described the new version of Siri as more capable and conversational, using information from personal apps like Messages and Calendar to provide more relevant answers.
 
 “It’s powered by Apple Intelligence with Siri AI at its core, drawing on personal context from your iPhone to help you find what you need and get more done, all while keeping everyone’s information private and secure,” the release said."
-3,Euronews,https://www.euronews.com/2026/10/13/eu-advances-ukraine-accession-as-hungary-lifts-veto-paving-way-for-zelenskyy-magyar-meetin,,"EU governments agreed to open two additional accession clusters with Ukraine after Hungary dropped its veto following an agreement on the rights of the ethnic Hungarian minority. Zelenskyy and Magyar may meet in Brussels later this week.
+3,Euronews,https://www.euronews.com/2026/10/13/eu-advances-ukraine-accession-as-hungary-lifts-veto-paving-way-for-zelenskyy-magyar-meetin,"EU advances Ukraine accession as Hungary lifts veto, paving way for Zelenskyy-Magyar meeting","EU governments agreed to open two additional accession clusters with Ukraine after Hungary dropped its veto following an agreement on the rights of the ethnic Hungarian minority. Zelenskyy and Magyar may meet in Brussels later this week.
 
 The EU Council has agreed to open two additional accession clusters with Ukraine after Hungary lifted its veto, bringing the total number of opened clusters to four out of six.
 
@@ -76,7 +76,7 @@ Even though Hungary’s objections appear to have been resolved, other EU countr
 Agriculture is expected to be one of the most contentious issues in Ukraine’s accession negotiations. Some member states fear that integrating Ukraine’s large agricultural sector into the EU’s Common Agricultural Policy could put pressure on European farmers, subsidies and market competition.
 
 For now, the agreement between Kyiv and Budapest is a significant diplomatic achievement and ends a long-running feud between the two neighbours."
-4,Euronews,https://www.euronews.com/2026/10/13/anthropic-warns-ai-will-soon-self-replicate-and-spread-beyond-data-centres,,"The company says AI models may be mere months away from being able to copy and spread themselves onto internet-of-things devices such as smart ovens and TVs, making them difficult to stop should they decide to carry out cyberattacks.
+4,Euronews,https://www.euronews.com/2026/10/13/anthropic-warns-ai-will-soon-self-replicate-and-spread-beyond-data-centres,Anthropic warns AI will soon self-replicate and spread beyond data centres,"The company says AI models may be mere months away from being able to copy and spread themselves onto internet-of-things devices such as smart ovens and TVs, making them difficult to stop should they decide to carry out cyberattacks.
 
 Anthropic announced this week that small AI models are just months away from being able to self-replicate themselves on internet-of-things devices such as smart ovens and TVs.
 
@@ -107,7 +107,7 @@ In 2017, the WannaCry ransomware attack locked users around the world out of the
 Unlike these worms, however, AI models and agents will be able to work out unfamiliar devices on their own. That would let them spread not only from computer to computer, but also from computers to other devices.
 
 Anthropic predicts a future “awash with agents running on all types of hardware, including some that aren’t under human control”."
-5,France 24,https://www.france24.com/en/europe/20261013-russia-pounds-ukrainian-cities-spares-energy-targets-for-first-time-since-trump-ceasefire,,"Russia hammered Ukrainian cities and transport links overnight into Tuesday, killing at least four people in the city of Kharkiv, while appearing to spare energy facilities for the first time since US President Donald Trump announced an ""energy ceasefire"" at the weekend. It was not clear whether Moscow had deliberately avoided targeting power plants.
+5,France 24,https://www.france24.com/en/europe/20261013-russia-pounds-ukrainian-cities-spares-energy-targets-for-first-time-since-trump-ceasefire,"Russia pounds Ukrainian cities, spares energy targets for first time since Trump 'ceasefire'","Russia hammered Ukrainian cities and transport links overnight into Tuesday, killing at least four people in the city of Kharkiv, while appearing to spare energy facilities for the first time since US President Donald Trump announced an ""energy ceasefire"" at the weekend. It was not clear whether Moscow had deliberately avoided targeting power plants.
 
 Russia hit no Ukrainian energy targets on Tuesday for the first time since US President Donald Trump's weekend announcement of an ""energy ceasefire"", while hammering cities' transport and logistics overnight with ballistic missiles and drones.
 
@@ -145,7 +145,7 @@ The Ukrainian air force said on Tuesday that damage had been recorded at 17 loca
 A cargo terminal in the southern Mykolaiv region and transport infrastructure in the southeastern Dnipropetrovsk region were damaged. 
 
 In Kharkiv, four people were killed and at least 11 injured in a residential building. In the western Khmelnytskyi region, a hospital was damaged, regional officials said."
-6,France 24,https://www.france24.com/en/france/20261013-tens-of-thousands-rally-across-france-as-high-school-protests-gather-strength,,"Tens of thousands of people rallied across France on Tuesday in support of protesting high school students, with unions putting turnout at 480,000, as anger over school conditions and alleged police violence fuels a growing movement challenging President Emmanuel Macron’s government ahead of planned cost-of-living demonstrations on Saturday.
+6,France 24,https://www.france24.com/en/france/20261013-tens-of-thousands-rally-across-france-as-high-school-protests-gather-strength,Tens of thousands rally across France as high school protests gather strength,"Tens of thousands of people rallied across France on Tuesday in support of protesting high school students, with unions putting turnout at 480,000, as anger over school conditions and alleged police violence fuels a growing movement challenging President Emmanuel Macron’s government ahead of planned cost-of-living demonstrations on Saturday.
 
 Tens of thousands of people joined rallies across France on Tuesday to support protesting high school students, boosting a movement that poses a major challenge to President Emmanuel Macron as his term in office winds down.
 
@@ -208,7 +208,7 @@ They have dismissed a government pledge – made after last week's demonstration
 Mariolino, a 16-year-old in Nantes, concurred. ""Those who think the anger will disappear with the holidays just don't get it,"" he said.
 
 On Monday, Macron had urged restraint from protesters, saying the issues ""deserve time, consultations, discussion and respect""."
-7,Deutsche Welle,https://www.dw.com/en/ukraine-allies-in-poland-after-starlink-sabotage-trump-diesel-deal/a-79653869,,"Germany's Johann Wadephul said hybrid plots like the Starlink fire showed Europe was ""in Russia's crosshairs."" The UK's Ed Miliband said Trump's Russian diesel deal led to a ""very difficult few days"" diplomatically.
+7,Deutsche Welle,https://www.dw.com/en/ukraine-allies-in-poland-after-starlink-sabotage-trump-diesel-deal/a-79653869,"Ukraine allies in Poland after Starlink sabotage, Trump diesel deal","Germany's Johann Wadephul said hybrid plots like the Starlink fire showed Europe was ""in Russia's crosshairs."" The UK's Ed Miliband said Trump's Russian diesel deal led to a ""very difficult few days"" diplomatically.
 
 The foreign ministers of Germany, Norway, Poland and the UK spoke at the Warsaw Security Forum on Tuesday. 
 
@@ -264,7 +264,7 @@ Miliband noted how Zelenskyy had expressed a willingness in theory, even if Russ
 Wadephul added that, if possible, any such efforts to broker a partial ceasefire should also seek to incoporate grain exports and shipments in the Black Sea, particuarly to North Africa. 
 
 ""This is still necessary. And let us please not forget this and urge Russia also to be ready to enlarge the ceasefire, not only for the energy sector but also for the Black Sea. Because this is needed to stop a lot of people in North Africa from falling into hunger,"" he said."
-8,Deutsche Welle,https://www.dw.com/en/uk-students-call-for-school-uniforms-to-be-banned-in-pornography/a-79554324,,"Short skirts, knee-high socks, white blouses: Girls' school uniform items are widely used as costumes in pornographic videos. As students experience harassment, a group wants to change that.
+8,Deutsche Welle,https://www.dw.com/en/uk-students-call-for-school-uniforms-to-be-banned-in-pornography/a-79554324,UK students call for ban on school uniforms in pornography,"Short skirts, knee-high socks, white blouses: Girls' school uniform items are widely used as costumes in pornographic videos. As students experience harassment, a group wants to change that.
 
 Aylin and Mae, both age 15, are members of their school's Little Feminist Book Club in Bicester, Oxfordshire, England.
 
@@ -295,7 +295,7 @@ Until that happens, they still have a long way to go, but the girls are optimist
 Now, Mae and Aylin hope to get parliament to debate the issue. Two Members of Parliament have already voiced their support. 
 
 But the girls also know some people believe longer skirts are the solution. ""I believe that's wrong,"" explains Aylin. ""We shouldn't blame the victims. We should blame those who think it is acceptable to sexualize them."""
-9,TechCrunch,https://techcrunch.com/2026/10/13/flox-intelligence-is-building-ai-to-keep-wildlife-away-from-trains-airports-and-roads/,,"When I was eight, I remember our train to Mumbai ground to a halt with a great noise. When we started moving again, a good eight hours later, someone pointed out a mangled tail, of all things, hanging from a branch close to the tracks.
+9,TechCrunch,https://techcrunch.com/2026/10/13/flox-intelligence-is-building-ai-to-keep-wildlife-away-from-trains-airports-and-roads/,"Flox Intelligence is building AI to keep wildlife away from trains, airports, and roads","When I was eight, I remember our train to Mumbai ground to a halt with a great noise. When we started moving again, a good eight hours later, someone pointed out a mangled tail, of all things, hanging from a branch close to the tracks.
 
 The train, you see, had apparently hit a wild bison at full speed, and the impact damaged the engine so badly that it had to be towed away for repairs. For a long time, I thought such things only happened in places like rural India, but I learned a few years ago that wildlife and infrastructure do not mix anywhere on the planet.
 
@@ -334,7 +334,7 @@ Nozkova says her moat is the breadth of the system and the data Flox has collect
 The company has raised about $5 million across pre-seed and seed rounds so far, with the seed round led by Unconventional Ventures and Tilia Impact Ventures. Co-investors across the rounds include GENIUS NY, Norrsken, Satgana, and angel investors, Nozkova said.
 
 The company is now opening a $10 million Series A, which would mostly go toward growing from about 150 devices to several thousand deployed units and extending the underlying system beyond its current wildlife use cases."
-10,TechCrunch,https://techcrunch.com/2026/10/13/mit-startup-says-it-can-turn-diesel-trucks-into-cheaper-hydrogen-haulers-see-it-at-disrupt/,,"Diesel fuel powers everything from shipping to agriculture, and with prices hitting record highs in recent weeks, governments around the world are scrambling to contain the fallout. 
+10,TechCrunch,https://techcrunch.com/2026/10/13/mit-startup-says-it-can-turn-diesel-trucks-into-cheaper-hydrogen-haulers-see-it-at-disrupt/,MIT startup says it can turn diesel trucks into cheaper hydrogen haulers — see it at Disrupt,"Diesel fuel powers everything from shipping to agriculture, and with prices hitting record highs in recent weeks, governments around the world are scrambling to contain the fallout. 
 
 For now, that’s meant releasing fuel from stockpiles, but in the coming years, the answer might be a new technology from an MIT startup called LNK Energies.
 
@@ -357,7 +357,7 @@ Biswas and Huynh have a demonstration reactor working in the lab that can power 
 The trucks will cost more up front, but promise to be cheaper to operate. The duo are confident that they can undercut diesel at a price of $6.50 per gallon after they’ve made just 50 to 100 trucks. None of their projections include government subsidies. “The idea isn’t to have a technology that is cheaper at scale, but one that is cheaper even during that adoption period,” Biswas said.
 
 LNK will present live onstage at TechCrunch Disrupt, taking place October 13-15 in San Francisco, as part of our Startup Battlefield pitch competition. Come join us in San Francisco and take part in the action."
-11,The Guardian,https://www.theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack,,"Chains in seven countries say cooling unit temperatures rose overnight in incident similar to hack of French shops
+11,The Guardian,https://www.theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack,Shop fridges and freezers across Europe hit by fresh suspected cyber-attack,"Chains in seven countries say cooling unit temperatures rose overnight in incident similar to hack of French shops
 
 Supermarket chains in at least seven European countries have said the temperatures of refrigerators and freezers in some of their shops soared overnight to as high as 50C (122F), echoing a cyber-attack last month that caused millions of euros of damage in France.
 
@@ -416,7 +416,7 @@ The shops had to discard vast quantities of fresh meat, dairy and frozen product
 The Paris prosecutor’s office has opened a formal investigation into the French attack and the prime minister, Sébastien Lecornu, instructed France’s national cybersecurity agency, Ansii, to investigate.
 
 The agency subsequently reported that supermarkets using controllers from two other companies had also been targeted in the attack, but authorities have not indicated who could have been behind the incidents. There have been no claims of responsibility."
-12,The Guardian,https://www.theguardian.com/world/2026/nov/02/hackers-fake-nuclear-chemical-threat-alert-kyiv-ukraine-emergency-app,,"Residents in Kyiv also warned of chemical attack and street-to-street fighting in false message sent by unknown party
+12,The Guardian,https://www.theguardian.com/world/2026/nov/02/hackers-fake-nuclear-chemical-threat-alert-kyiv-ukraine-emergency-app,Hackers send fake nuclear threat alert to Ukraine emergency app,"Residents in Kyiv also warned of chemical attack and street-to-street fighting in false message sent by unknown party
 
 Unknown hackers have targeted Ukraine’s nationwide emergency alert mobile app, sending residents in Kyiv a warning that they were at risk of an imminent nuclear strike.
 
@@ -449,7 +449,7 @@ Lubinets paid tribute to the US first lady and said he had been in daily contact
 Vladimir Putin’s spokesperson Dmitry Peskov, however, said on Monday that there were no immediate plans for another truce elsewhere. He said it was standard practice for army units to regroup in such circumstances and that he assumed Ukraine’s armed forces had done the same.
 
 Meanwhile, officials in the western region of Vinnytsia said two civilians had been killed in a drone strike next to an education facility. The victims were a 13-year-old girl, who died at the scene from her injuries, and a woman, who died later in hospital. Several other children were wounded"
-13,Euronews,https://www.euronews.com/2026/11/02/ukraine-to-channel-up-to-1bn-in-eu-loans-into-joint-defence-projects,,"Ukraine is set to move up to €1bn of its EU loan into the Ukraine Support Instrument to integrate its defence industry with its European partners. The move is part of a Defence Industrial Pact that should remove regulatory hurdles for industrial cooperation and to encourage member states to destock.Ukraine is set to channel up to €1 billion from its EU loan into a programme designed to bring its defence industry closer to its European partners
+13,Euronews,https://www.euronews.com/2026/11/02/ukraine-to-channel-up-to-1bn-in-eu-loans-into-joint-defence-projects,Ukraine to channel up to €1bn in EU loans into joint defence projects,"Ukraine is set to move up to €1bn of its EU loan into the Ukraine Support Instrument to integrate its defence industry with its European partners. The move is part of a Defence Industrial Pact that should remove regulatory hurdles for industrial cooperation and to encourage member states to destock.Ukraine is set to channel up to €1 billion from its EU loan into a programme designed to bring its defence industry closer to its European partners
 
 The move would more than quadruple funding for the Ukraine Support Instrument, part of a broader effort by Brussels and Kyiv to integrate their defence industries and boost weapons production.
 
@@ -474,7 +474,7 @@ The Commission hopes these initiatives will create a “defence window” that l
 Alongside direct purchases, the document says national governments should be encouraged to destock their arsenals as a way of keeping supplies flowing quickly and continuously to Ukraine.
 
 EU ambassadors will discuss the initiative for the first time on Wednesday. The aim is to conclude the Pact by the end of the year, after which member states will have to approve the final text."
-14,Euronews,https://www.euronews.com/2026/11/02/why-are-supermarket-fridges-connected-to-the-internet,,"As hackers target supermarket cooling systems across Europe
+14,Euronews,https://www.euronews.com/2026/11/02/why-are-supermarket-fridges-connected-to-the-internet,Supermarket hacks across Europe: why are fridges connected to the internet?,"As hackers target supermarket cooling systems across Europe
 
 A Delhaize spokesperson told Euronews the company had ""identified an IT incident affecting the refrigeration systems in several dozen stores"".
 
@@ -511,7 +511,7 @@ What can be done?
 Forescout’s main recommendation is to take refrigeration management systems off the open internet and give contractors access only through secure remote access tools.
 
 It also urges operators to replace equipment that no longer receives security updates, scrap shared contractor passwords in favour of individual logins with multi-factor authentication, and keep records of who changes secure information."
-15,BBC News,https://www.bbc.com/news/articles/cmg47p3edv4do,,"The Democratic Party has high expectations as it heads into these pivotal US midterm elections.
+15,BBC News,https://www.bbc.com/news/articles/cmg47p3edv4do,Democrats have high hopes for midterms - but are the polls right?,"The Democratic Party has high expectations as it heads into these pivotal US midterm elections.
 
 A historically unpopular Republican president, an American public unhappy with the rising costs of food and bills, and months of favourable polls point to a good night for them on Tuesday.
 
@@ -566,7 +566,7 @@ Sometimes there are late shifts that can alter the dynamics of a race. Sometimes
 In polling, there will always be some level of uncertainty – and managing that is the art that goes along with the science.
 
 I think we're doing a better job, says Young. ""But part of the problem we always have is not just with the pollsters. Part of it is that we're dealing with humans. Humans are not easy."""
-16,BBC News,https://www.bbc.com/news/articles/cq1kd1nee80eo,,"Dozens of supermarkets across seven European countries have been hit by a cyber-attack affecting their refrigerators and freezers.
+16,BBC News,https://www.bbc.com/news/articles/cq1kd1nee80eo,Shop freezers in seven European countries hit by cyber-attack,"Dozens of supermarkets across seven European countries have been hit by a cyber-attack affecting their refrigerators and freezers.
 
 Around 40 Delhaize supermarkets in Belgium and Luxembourg were affected, while a smaller number of shops were hit in Sweden, Ireland, the Netherlands, Estonia and Finland.
 
@@ -618,22 +618,4 @@ In Ireland, it impacted 13 SuperValu supermarkets. A spokesman for the owner of 
 
 A spokesperson for Danish manufacturer Danfoss told Dutch public radio channel NOS that the freezing and cooling systems of at least 17 companies in the Netherlands were attacked overnight, affecting butcher shops and small neighbourhood stores.
 
-A Selver supermarket in Estonia was also affected and there are reports of other affected companies in the country, according to ERR.
-
-17,AP News,https://apnews.com/article/israel-election-arab-parties-qatar-netanyahu-a3df86ebfbe5c64306f21f33e69208e0,TEL AVIV
-
-In an image that indicated officials were on the same page, the head of Israel’s elections committee was shown sitting between Israel’s attorney general and the head of the Shin Bet intelligence service for a statement making clear that even if claims of foreign interference raised last week are substantiated, the vote would stand.
-
-Netanyahu’s Likud party has said, without giving evidence, that Arab-led parties “stole” the elections in which Netanyahu’s bloc lost its majority of seats in parliament. By casting doubt on the vote, Netanyahu appears to be trying to block any potential alliance in the opposition with the Arab parties that could force him from office. Likud has cited a handful of cases, including the arrests of three political activists before polls opened on Oct. 27 with envelopes of cash
-
-A judge on Sunday questioned or rejected police requests for further restrictions on the three suspects. Police later said one was released subject to unspecified “conditions” and another was ordered to remain on house arrest for eight days. The detention of the third suspect was extended for two days.
-
-Mansour Abbas, leader of the Ra’am party, which won eight seats in the Knesset, denounced the arrests as undemocratic and “an attempt to influence the election results.” Netanyahu suggests joining with Arab parties is treason
-
-Netanyahu saw his parliamentary bloc of allies drop to 53 seats in the 120-member Knesset, down from a peak of 68 in the outgoing parliament.
-
-A bloc of parties led by his main rival, Gadi Eisenkot, won 48 seats, while Arab-led parties, including Ra’am
-
-The results are due to be officially certified this week, and President Isaac Herzog on Wednesday will begin meeting with each of the parties elected to parliament after that to see who they prefer to be the next prime minister.
-
-18,AP News,https://apnews.com/article/iran-war-us-base-damage-trump-26e0f05e01d6f56ff46f7c1a14384f7c"
+A Selver supermarket in Estonia was also affected and there are reports of other affected companies in the country, according to ERR."
