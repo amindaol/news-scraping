@@ -3,10 +3,15 @@ import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
 
+from matplotlib.colors import ListedColormap
+from visualizations import display_animated_tagcloud
 from wordcloud import WordCloud
 from database import get_articles
 from analysis import (
     count_articles_by_source,
+    count_articles_over_time,
+    count_topic_over_time,
+    count_entities_over_time,
     filter_articles_by_time,
     get_most_common_entities,
     get_source_name,
@@ -48,12 +53,17 @@ def display_chart(data, category, value, horizontal=False):
 
 
 def display_wordcloud(data):
-    """Display a clean word cloud of entities and topics."""
+    ocean = ListedColormap([
+        "#17324D",
+        "#276B82",
+        "#56A3A6",
+        "#A3D5CE",
+    ])
     cloud = WordCloud(
         width=1400,
         height=500,
         background_color="white",
-        colormap="winter",
+        colormap=ocean,
         prefer_horizontal=1.0,
         relative_scaling=0.25,
         max_font_size=85,
@@ -74,53 +84,114 @@ def display_wordcloud(data):
 def get_cached_entities(articles, limit=20):
     return get_most_common_entities(articles, limit=limit)
 
+@st.cache_data(show_spinner="Preparing animated tag cloud...")
+def get_cached_entities_over_time(articles, limit=20):
+    return count_entities_over_time(articles, limit=limit)
+
+def set_all_sources(sources, selected):
+    """Update all source checkboxes together."""
+    for source in sources:
+        st.session_state[f"source_{source}"] = selected
+
+
 def main():
     st.set_page_config(
         page_title="News Dashboard",
         layout="wide",
     )
 
+    st.markdown("""
+    <style>
+    [data-testid="stPopover"] button {
+        background-color: #f5f5f5 !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
     st.title("News Scraping Dashboard")
     st.write("Overview of collected news articles")
 
     try:
         articles = get_articles()
-        
-        with st.expander("Filters", expanded=False):
-            col1, col2 = st.columns(2)
+        st.metric("Total articles scraped", len(articles))
 
-            with col1:
-                selected_range = st.selectbox(
-                    "Time range",
-                    options=list(TIME_RANGES),
-                )
+        col1, col2 = st.columns(2)
 
-            time_filtered = filter_articles_by_time(
-                articles,
-                hours=TIME_RANGES[selected_range],
+        with col1:
+            st.markdown("Time range")
+            selected_range = st.selectbox(
+                "Time range",
+                options=list(TIME_RANGES),
+                label_visibility="collapsed",
             )
 
-            available_sources = sorted({
-                get_source_name(article["url"])
-                for article in time_filtered
-                if article.get("url")
-            })
+        time_filtered = filter_articles_by_time(
+            articles,
+            hours=TIME_RANGES[selected_range],
+        )
 
-            with col2:
-                selected_source = st.selectbox(
-                    "News source",
-                    options=["All sources"] + available_sources,
-                )
+        available_sources = sorted({
+            get_source_name(article["url"])
+            for article in articles
+            if article.get("url")
+        })
 
-        if selected_source == "All sources":
-            filtered_articles = time_filtered
-        else:
-            filtered_articles = [
-                article
-                for article in time_filtered
-                if get_source_name(article.get("url", ""))
-                == selected_source
-            ]
+        for source in available_sources:
+            key = f"source_{source}"
+
+            if key not in st.session_state:
+                st.session_state[key] = True
+
+        selected_sources = [
+            source
+            for source in available_sources
+            if st.session_state[f"source_{source}"]
+        ]
+
+        with col2:
+            st.markdown("Selected sources")
+
+            with st.popover(
+                f"{len(selected_sources)} of {len(available_sources)} sources selected",
+                use_container_width=True,
+            ):
+                
+                button_col1, button_col2 = st.columns(2)
+
+                with button_col1:
+                    st.button(
+                        "Select all",
+                        use_container_width=True,
+                        on_click=set_all_sources,
+                        args=(available_sources, True),
+                    )
+
+                with button_col2:
+                    st.button(
+                        "Clear all",
+                        use_container_width=True,
+                        on_click=set_all_sources,
+                        args=(available_sources, False),
+                    )
+
+                for source in available_sources:
+                    st.checkbox(
+                        source,
+                        key=f"source_{source}",
+                    )
+
+        selected_sources = [
+            source
+            for source in available_sources
+            if st.session_state[f"source_{source}"]
+        ]
+
+        filtered_articles = [
+            article
+            for article in time_filtered
+            if get_source_name(article.get("url", ""))
+            in selected_sources
+        ]
 
         source_counts = count_articles_by_source(
             [
@@ -130,28 +201,46 @@ def main():
             ]
         )
 
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.metric(
-                "Articles in selected period",
-                len(filtered_articles),
-            )
-
-        with col2:
-            st.metric("News sources", len(source_counts))
-
         st.subheader("Articles by news source")
 
-        if source_counts:
-            display_chart(
-                source_counts,
-                category="Source",
-                value="Articles",
-                horizontal=True,
-            )
+        source_view = st.segmented_control(
+            "Visualization",
+            options=["Bar chart", "Over time"],
+            default="Bar chart",
+            key="source_view",
+        )
+
+        if source_view == "Over time":
+            timeline_data = count_articles_over_time(filtered_articles)
+
+            if timeline_data:
+                timeline_df = pd.DataFrame(timeline_data)
+                timeline_df["Date"] = pd.to_datetime(timeline_df["Date"])
+
+                line_chart = alt.Chart(timeline_df).mark_line(
+                    point=True
+                ).encode(
+                    x=alt.X("Date:T", title="Publication date"),
+                    y=alt.Y("Articles:Q", title="Number of articles"),
+                    color=alt.Color("Source:N", title="News source"),
+                    tooltip=["Date:T", "Source:N", "Articles:Q"],
+                )
+
+                st.altair_chart(line_chart, use_container_width=True)
+            else:
+                st.info("No articles found for the selected period.")
+
         else:
-            st.info("No articles found for this selection.")
+            if source_counts:
+                display_chart(
+                    source_counts,
+                    category="Source",
+                    value="Articles",
+                    horizontal=True,
+                )
+            else:
+                st.info("No articles found for this selection.")
+
 
         st.subheader("Most mentioned entities and topics")
         st.caption(
@@ -159,33 +248,113 @@ def main():
             "and predefined topics in article text."
         )
 
-        entity_counts = get_cached_entities(
-            filtered_articles,
-            limit=20,
+        
+        view = st.segmented_control(
+            "Visualization",
+            options=["Bar chart", "Tag cloud", "Animated tag cloud"],
+            default="Bar chart",
+            key="entity_view",
         )
 
-        
-        if entity_counts:
-            view = st.segmented_control(
-                "Visualization",
-                options=["Bar chart", "Tag cloud"],
-                default="Bar chart",
+        if view == "Animated tag cloud":
+            animation_data = get_cached_entities_over_time(
+                filtered_articles,
+                limit=40,
             )
 
-            if view == "Tag cloud":
-                display_wordcloud(entity_counts)
+            if animation_data:
+                display_animated_tagcloud(animation_data)
             else:
-                display_chart(
-                    entity_counts,
-                    category="Entity or topic",
-                    value="Mentions",
-                )
+                st.info("No data available for the animation.")
+
         else:
-            st.info("No entities or topics found for this selection.")
+            entity_counts = get_cached_entities(
+                filtered_articles,
+                limit=20,
+            )
+
+            if entity_counts:
+                if view == "Tag cloud":
+                    display_wordcloud(entity_counts)
+                else:
+                    display_chart(
+                        entity_counts,
+                        category="Entity or topic",
+                        value="Mentions",
+                    )
+            else:
+                st.info("No entities or topics found for this selection.")
+
+
+        st.subheader("Topic evolution over time")
+
+        keyword = st.text_input(
+            "Search for a topic or keyword",
+            placeholder="e.g. climate change, inflation, Trump",
+        )
+
+        if keyword.strip():
+            topic_data = count_topic_over_time(
+                filtered_articles, keyword
+            )
+
+            if topic_data:
+                topic_df = pd.DataFrame(topic_data)
+                topic_df["Date"] = pd.to_datetime(topic_df["Date"])
+
+                total_mentions = topic_df["Articles"].sum()
+                sources_mentioning = topic_df.loc[
+                    topic_df["Articles"] > 0, "Source"
+                ].nunique()
+
+                total_articles = len(filtered_articles)
+                percentage = (
+                    total_mentions / total_articles * 100
+                    if total_articles else 0
+                )
+
+                col1, col2, col3 = st.columns(3)
+
+                with col1:
+                    st.metric(
+                        "Articles mentioning topic",
+                        int(total_mentions),
+                    )
+
+                with col2:
+                    st.metric(
+                        "News sources",
+                        sources_mentioning,
+                    )
+
+                with col3:
+                    st.metric(
+                        "Share of articles",
+                        f"{percentage:.1f}%",
+                    )
+
+                topic_chart = alt.Chart(topic_df).mark_line(
+                    point=True
+                ).encode(
+                    x=alt.X(
+                        "yearmonthdate(Date):T",
+                        title="Publication date",
+                        axis=alt.Axis(format="%d %b", tickCount="day"),
+                    ),
+                    y=alt.Y("Articles:Q", title="Number of articles"),
+                    color=alt.Color("Source:N", title="News source"),
+                    tooltip=["Date:T", "Source:N", "Articles:Q"],
+                )
+
+                st.altair_chart(
+                    topic_chart,
+                    use_container_width=True,
+                )
+            else:
+                st.info("No articles found mentioning this topic.")
 
     except Exception as error:
         st.error(f"Could not load dashboard: {error}")
-
 
 if __name__ == "__main__":
     main()

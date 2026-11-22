@@ -6,16 +6,18 @@ COLLECTION_NAME = "articles"
 
 
 def get_collection():
-    """Return the MongoDB articles collection."""
-    client = MongoClient(
-        MONGO_URI,
-        serverSelectionTimeoutMS=5000,
-    )
+    """Connect to the MongoDB articles collection."""
+    client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
     return client[DATABASE_NAME][COLLECTION_NAME]
 
 
+def get_total_articles():
+    """Return the total number of stored articles."""
+    collection = get_collection()
+    return collection.count_documents({})
+
 def get_articles():
-    """Fetch article data needed for dashboard analysis."""
+    """Return article data needed for dashboard analysis."""
     collection = get_collection()
 
     return list(
@@ -29,3 +31,4 @@ def get_articles():
             },
         )
     )
+

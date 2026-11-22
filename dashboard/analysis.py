@@ -114,7 +114,6 @@ def get_most_common_entities(articles, limit=20):
             topic = doc[start:end].text.lower()
             counts[topic] += 1
 
-    # Match surnames to full names across all selected articles.
     surname_matches = {}
 
     for full_name in full_names:
@@ -140,3 +139,160 @@ def get_most_common_entities(articles, limit=20):
             counts[best_name] += counts.pop(surname)
 
     return dict(counts.most_common(limit))
+
+def count_articles_over_time(articles):
+    """Count articles per source and publication date."""
+    counts = Counter()
+
+    for article in articles:
+        date_str = article.get("publication_date")
+        url = article.get("url")
+
+        if not date_str or not url:
+            continue
+
+        try:
+            published = datetime.fromisoformat(
+                date_str.replace("Z", "+00:00")
+            )
+        except (ValueError, TypeError, AttributeError):
+            continue
+
+        source = get_source_name(url)
+        day = published.date().isoformat()
+
+        counts[(day, source)] += 1
+
+    return [
+        {"Date": day, "Source": source, "Articles": count}
+        for (day, source), count in sorted(counts.items())
+    ]
+
+
+
+
+def count_entities_over_time(articles, limit=40):
+    """Daily tag-cloud data using a rolling 3-day window."""
+    articles_by_day = {}
+
+    for article in articles:
+        date_str = article.get("publication_date")
+        if not date_str:
+            continue
+
+        try:
+            published = datetime.fromisoformat(
+                date_str.replace("Z", "+00:00")
+            )
+        except (ValueError, TypeError, AttributeError):
+            continue
+
+        day = published.date()
+        articles_by_day.setdefault(day, []).append(article)
+
+    if not articles_by_day:
+        return []
+
+    daily_counts = {
+        day: Counter(get_most_common_entities(
+            day_articles, limit=None
+        ))
+        for day, day_articles in articles_by_day.items()
+    }
+
+    start_date = max(
+        min(articles_by_day),
+        datetime(2026, 11, 2).date()
+    )
+    end_date = max(articles_by_day)
+
+    results = []
+    current = start_date
+
+    while current <= end_date:
+        combined = Counter()
+
+        for offset in range(7):
+            day = current - timedelta(days=offset)
+            combined.update(daily_counts.get(day, Counter()))
+
+        if combined:
+            results.append({
+                "date": current.isoformat(),
+                "words": [
+                    {"text": name, "value": count}
+                    for name, count in combined.most_common(limit)
+                ],
+            })
+
+        current += timedelta(days=1)
+
+    return results
+
+
+
+def count_topic_over_time(articles, keyword):
+    """Count articles mentioning a keyword per day and source, including zeros."""
+    keyword = keyword.strip().casefold()
+    if not keyword:
+        return []
+
+    counts = Counter()
+    dates = set()
+    sources = set()
+
+    for article in articles:
+        date_str = article.get("publication_date")
+        url = article.get("url")
+
+        if not date_str or not url:
+            continue
+
+        try:
+            published = datetime.fromisoformat(
+                date_str.replace("Z", "+00:00")
+            )
+        except (ValueError, TypeError, AttributeError):
+            continue
+
+        day = published.date().isoformat()
+        source = get_source_name(url)
+
+        dates.add(day)
+        sources.add(source)
+
+        text = article.get("text", "")
+        if isinstance(text, str) and keyword in text.casefold():
+            counts[(day, source)] += 1
+
+    if not dates:
+        return []
+
+    matching_dates = [
+        day for (day, source), count in counts.items()
+        if count > 0
+    ]
+
+    if not matching_dates:
+        return []
+
+    start = datetime.fromisoformat(min(matching_dates)).date()
+    end = datetime.fromisoformat(max(dates)).date()
+
+    results = []
+    current = start
+
+    while current <= end:
+        day = current.isoformat()
+
+        for source in sorted(sources):
+            results.append({
+                "Date": day,
+                "Source": source,
+                "Articles": counts[(day, source)],
+            })
+
+        current += timedelta(days=1)
+
+    return results
+
