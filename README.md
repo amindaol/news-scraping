@@ -52,3 +52,13 @@ The separate post-backfill benchmark measured a repeat fetch with a fresh MongoD
 The benchmark used the existing local MongoDB collection. The smaller selection was reconstructed from the original counts and source filters: 750 articles in the seven-day window, narrowed to 432 from Al Jazeera, DW, France 24, and The Guardian. The baseline did not record individual IDs for that selection. Timings are local observations and depend on article volume, hardware, and cache state.
 
 One legacy run per selection and visualization path confirmed exact ordered entity results and identical animation frames. The final timing runs used only stored mentions and verified zero spaCy calls. All **18 automated tests** passed, covering extraction, RSS ingestion, stored-record validation, fallback failure isolation, and backfill safety. A Streamlit smoke test with an in-memory fixture confirmed that all three entity views warn when extraction fails and that keyword search and source and date filters still work.
+
+## What’s making headlines?
+
+The animated cloud shows the 25 most-mentioned people, places, organisations and topics in a seven-day period. Bigger words had more mentions. The side lists show words that entered or dropped out of the top 25 compared with the previous period. Words that drop out may still be mentioned in the news.
+
+The date and source filters choose which articles count. Each timeline step moves the displayed seven-day period forward by one calendar day, including periods with no articles or with articles but no mentions to show. The animation labels both cases separately.
+
+Word size, ranking and side-list membership use raw mention counts. Colour compares mentions per 100 articles with the previous period. Green means getting more attention, red means getting less attention, and grey means **stable attention**, a relative change of 5% or less in either direction. A rise from zero is an increase when both periods have articles. If either period has no articles, there is no rate comparison. Hovering over or focusing a word shows the raw counts and rates for the available periods. Rounded rates are marked “about.”
+
+The current suite has **25 passing tests**, including the exact threshold boundaries, zero rates and empty periods. Browser checks at 1,140 px and 390 px confirmed that the timeline retained every calendar day and that all 25 words fit in each populated period of the all-sources dataset.

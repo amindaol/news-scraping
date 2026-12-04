@@ -111,16 +111,8 @@ class EntityExtractionTests(unittest.TestCase):
             ],
         ):
             result = count_entities_over_time(articles, limit=2)
+        self.assertEqual([frame["date"] for frame in result], ["2026-11-02", "2026-11-03"])
         self.assertEqual(
-            result,
-            [
-                {"date": "2026-11-02", "words": [{"text": "Jane Smith", "value": 2}]},
-                {
-                    "date": "2026-11-03",
-                    "words": [
-                        {"text": "John Smith", "value": 2},
-                        {"text": "Jane Smith", "value": 2},
-                    ],
-                },
-            ],
+            [[(word["text"], word["value"]) for word in frame["words"]] for frame in result],
+            [[("Jane Smith", 2)], [("John Smith", 2), ("Jane Smith", 2)]],
         )

@@ -165,7 +165,17 @@ def count_articles_over_time(articles):
 
 
 
-def count_entities_over_time(articles, limit=40, *, on_extraction_failure=None):
+def _attention_change(count, article_count, previous_count, previous_article_count):
+    if previous_count is None or not article_count or not previous_article_count:
+        return None
+    # Compare exact rates before rounding them for display.
+    difference = count * previous_article_count - previous_count * article_count
+    if 100 * abs(difference) <= 5 * previous_count * article_count:
+        return "same"
+    return "more" if difference > 0 else "less"
+
+
+def count_entities_over_time(articles, limit=25, *, on_extraction_failure=None):
     """Build rolling 7-day tag-cloud data with frames starting no earlier than Nov 2, 2026."""
     articles_by_day = {}
 
@@ -202,22 +212,54 @@ def count_entities_over_time(articles, limit=40, *, on_extraction_failure=None):
 
     results = []
     current = start_date
+    previous_counts = None
+    previous_article_count = 0
+    previous_top = []
 
     while current <= end_date:
         combined = Counter()
+        article_count = 0
 
         for offset in range(7):
             day = current - timedelta(days=offset)
             combined.update(daily_counts.get(day, Counter()))
+            article_count += len(articles_by_day.get(day, ()))
 
-        if combined:
-            results.append({
-                "date": current.isoformat(),
-                "words": [
-                    {"text": name, "value": count}
-                    for name, count in combined.most_common(limit)
-                ],
-            })
+        top = combined.most_common(limit)
+        top_names = {name for name, _ in top}
+        previous_names = {name for name, _ in previous_top}
+
+        def describe(name, count):
+            previous_count = previous_counts[name] if previous_counts is not None else None
+            return {
+                "text": name,
+                "value": count,
+                "previous_value": previous_count,
+                "attention": _attention_change(
+                    count, article_count, previous_count, previous_article_count
+                ),
+            }
+
+        results.append({
+            "date": current.isoformat(),
+            "start_date": (current - timedelta(days=6)).isoformat(),
+            "article_count": article_count,
+            "words": [
+                {
+                    **describe(name, count),
+                    "entered": previous_counts is not None and name not in previous_names,
+                }
+                for name, count in top
+            ],
+            "dropped": [
+                describe(name, combined[name])
+                for name, _ in previous_top
+                if name not in top_names
+            ],
+        })
+        previous_counts = combined
+        previous_article_count = article_count
+        previous_top = top
 
         current += timedelta(days=1)
 

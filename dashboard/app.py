@@ -242,15 +242,8 @@ def main():
                 st.info("No articles found for this selection.")
 
 
-        st.subheader("Most mentioned entities and topics")
-        st.caption(
-            "Mentions of people, organizations, places "
-            "and predefined topics in article text."
-        )
-
-        
         view = st.segmented_control(
-            "Visualization",
+            "How to show mentions",
             options=["Bar chart", "Tag cloud", "Animated tag cloud"],
             default="Bar chart",
             key="entity_view",
@@ -265,16 +258,21 @@ def main():
         if view == "Animated tag cloud":
             animation_data = count_entities_over_time(
                 filtered_articles,
-                limit=40,
                 on_extraction_failure=count_extraction_failure,
             )
 
             if animation_data:
                 display_animated_tagcloud(animation_data)
             else:
-                st.info("No data available for the animation.")
+                st.subheader("What's making headlines?")
+                if filtered_articles:
+                    st.info("No publication dates to show for your selection.")
+                else:
+                    st.info("No articles to show for your selection.")
 
         else:
+            st.subheader("Most mentioned entities and topics")
+            st.caption("Mentions of people, organizations, places and predefined topics in article text.")
             entity_counts = get_most_common_entities(
                 filtered_articles,
                 limit=20,

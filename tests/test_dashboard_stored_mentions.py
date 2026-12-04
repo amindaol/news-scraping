@@ -50,8 +50,9 @@ def article(mentions):
 articles = [article([]), article([{"text": "Paris", "label": "GPE"}] * 2)]
 with patch("dashboard.analysis.extract_mentions") as fallback:
     assert get_most_common_entities(articles) == {"Paris": 2}
-    assert count_entities_over_time(articles) == [
-        {"date": "2026-11-02", "words": [{"text": "Paris", "value": 2}]}
+    frame, = count_entities_over_time(articles)
+    assert frame["words"] == [
+        {"text": "Paris", "value": 2, "previous_value": None, "attention": None, "entered": False}
     ]
     fallback.assert_not_called()
 assert "spacy" not in sys.modules
@@ -109,13 +110,9 @@ assert "spacy" not in sys.modules
 
         expected = [("Rome", 1), ("Paris", 1), ("Oslo", 1)]
         self.assertEqual(list(static.items()), expected)
-        self.assertEqual(
-            animated,
-            [{
-                "date": "2026-11-02",
-                "words": [{"text": name, "value": count} for name, count in expected],
-            }],
-        )
+        frame, = animated
+        self.assertEqual(frame["date"], "2026-11-02")
+        self.assertEqual([(word["text"], word["value"]) for word in frame["words"]], expected)
         self.assertEqual(failed.call_count, 2)
         self.assertEqual(calls, [["first", "bad", "last"], ["bad"], ["last"]] * 2)
 
