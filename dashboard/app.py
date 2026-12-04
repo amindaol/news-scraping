@@ -27,7 +27,6 @@ TIME_RANGES = {
 
 
 def display_chart(data, category, value, horizontal=False):
-    """Display a bar chart sorted by descending frequency."""
     df = pd.DataFrame(
         data.items(),
         columns=[category, value],
@@ -113,7 +112,6 @@ def main():
 
     try:
         articles = get_articles()
-        st.metric("Total articles scraped", len(articles))
 
         col1, col2 = st.columns(2)
 
@@ -192,6 +190,7 @@ def main():
             if get_source_name(article.get("url", ""))
             in selected_sources
         ]
+        st.metric("Articles in selected period", len(filtered_articles))
 
         source_counts = count_articles_by_source(
             [
