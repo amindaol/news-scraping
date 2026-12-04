@@ -2,8 +2,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
-import spacy
-from spacy.matcher import PhraseMatcher
+from entity_extraction import extract_mentions, read_stored_mentions
 
 
 SOURCE_NAMES = {
@@ -16,32 +15,6 @@ SOURCE_NAMES = {
     "aljazeera.com": "Al Jazeera",
     "npr.org": "NPR",
 }
-
-ENTITY_TYPES = {"PERSON", "ORG", "GPE"}
-
-TOPIC_PHRASES = [
-    "climate change",
-    "global warming",
-    "artificial intelligence",
-    "machine learning",
-    "inflation",
-    "interest rates",
-    "stock market",
-    "economic growth",
-    "renewable energy",
-    "immigration",
-    "unemployment",
-    "trade war",
-    "human rights",
-]
-
-NER_MODEL = spacy.load("en_core_web_sm")
-
-TOPIC_MATCHER = PhraseMatcher(NER_MODEL.vocab, attr="LOWER")
-TOPIC_MATCHER.add(
-    "TOPICS",
-    [NER_MODEL.make_doc(phrase) for phrase in TOPIC_PHRASES],
-)
 
 
 def get_source_name(url):
@@ -86,33 +59,54 @@ def filter_articles_by_time(articles, hours=None):
 
     return filtered
 
-def get_most_common_entities(articles, limit=20):
-    """Count entities and topics, merging unambiguous person names."""
-    texts = [
-        article["text"]
-        for article in articles
-        if isinstance(article.get("text"), str)
-        and article["text"].strip()
-    ]
 
+def _fallback_mentions(texts, on_extraction_failure):
+    completed = 0
+    try:
+        for mentions in extract_mentions(texts):
+            completed += 1
+            yield mentions
+    except Exception:
+        # Keep the yielded prefix and isolate failures in the remaining texts.
+        for text in texts[completed:]:
+            try:
+                mentions = next(extract_mentions([text]))
+            except Exception:
+                if on_extraction_failure is not None:
+                    on_extraction_failure()
+                mentions = []
+            yield mentions
+
+
+def _article_mentions(articles, on_extraction_failure):
+    mentions_by_article = []
+    missing_texts = []
+    for article in articles:
+        mentions = read_stored_mentions(article.get("entity_extraction"))
+        if mentions is not None:
+            mentions_by_article.append(mentions)
+        else:
+            text = article.get("text")
+            if isinstance(text, str) and text.strip():
+                missing_texts.append(text)
+                mentions_by_article.append(None)
+
+    # Batch the fallback and consume its results in the original article order.
+    fallback = _fallback_mentions(missing_texts, on_extraction_failure)
+    for mentions in mentions_by_article:
+        yield next(fallback) if mentions is None else mentions
+
+
+def get_most_common_entities(articles, limit=20, *, on_extraction_failure=None):
+    """Count entities and topics, merging unambiguous person names."""
     counts = Counter()
     full_names = set()
 
-    for doc in NER_MODEL.pipe(texts, batch_size=20):
-        for ent in doc.ents:
-            name = ent.text.strip()
-
-            if ent.label_ not in ENTITY_TYPES or len(name) < 3:
-                continue
-
+    for mentions in _article_mentions(articles, on_extraction_failure):
+        for name, label in mentions:
             counts[name] += 1
-
-            if ent.label_ == "PERSON" and len(name.split()) >= 2:
+            if label == "PERSON" and len(name.split()) >= 2:
                 full_names.add(name)
-
-        for _, start, end in TOPIC_MATCHER(doc):
-            topic = doc[start:end].text.lower()
-            counts[topic] += 1
 
     surname_matches = {}
 
@@ -171,8 +165,8 @@ def count_articles_over_time(articles):
 
 
 
-def count_entities_over_time(articles, limit=40):
-    """Daily tag-cloud data using a rolling 3-day window."""
+def count_entities_over_time(articles, limit=40, *, on_extraction_failure=None):
+    """Build rolling 7-day tag-cloud data with frames starting no earlier than Nov 2, 2026."""
     articles_by_day = {}
 
     for article in articles:
@@ -195,7 +189,7 @@ def count_entities_over_time(articles, limit=40):
 
     daily_counts = {
         day: Counter(get_most_common_entities(
-            day_articles, limit=None
+            day_articles, limit=None, on_extraction_failure=on_extraction_failure
         ))
         for day, day_articles in articles_by_day.items()
     }

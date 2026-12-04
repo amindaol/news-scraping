@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -6,6 +9,12 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from visualizations import display_animated_tagcloud
 from wordcloud import WordCloud
+
+# Streamlit adds the dashboard directory to the import path.
+project_root = str(Path(__file__).resolve().parents[1])
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
 from database import get_articles
 from analysis import (
     count_articles_by_source,
@@ -78,14 +87,6 @@ def display_wordcloud(data):
 
     st.pyplot(fig, use_container_width=True)
     plt.close(fig)
-
-@st.cache_data(show_spinner="Analyzing articles...")
-def get_cached_entities(articles, limit=20):
-    return get_most_common_entities(articles, limit=limit)
-
-@st.cache_data(show_spinner="Preparing animated tag cloud...")
-def get_cached_entities_over_time(articles, limit=20):
-    return count_entities_over_time(articles, limit=limit)
 
 def set_all_sources(sources, selected):
     """Update all source checkboxes together."""
@@ -255,10 +256,17 @@ def main():
             key="entity_view",
         )
 
+        failed_extractions = 0
+
+        def count_extraction_failure():
+            nonlocal failed_extractions
+            failed_extractions += 1
+
         if view == "Animated tag cloud":
-            animation_data = get_cached_entities_over_time(
+            animation_data = count_entities_over_time(
                 filtered_articles,
                 limit=40,
+                on_extraction_failure=count_extraction_failure,
             )
 
             if animation_data:
@@ -267,9 +275,10 @@ def main():
                 st.info("No data available for the animation.")
 
         else:
-            entity_counts = get_cached_entities(
+            entity_counts = get_most_common_entities(
                 filtered_articles,
                 limit=20,
+                on_extraction_failure=count_extraction_failure,
             )
 
             if entity_counts:
@@ -284,6 +293,12 @@ def main():
             else:
                 st.info("No entities or topics found for this selection.")
 
+
+        if failed_extractions:
+            st.warning(
+                "Entity results are incomplete. Entity extraction failed for "
+                f"{failed_extractions} of the selected articles."
+            )
 
         st.subheader("Topic evolution over time")
 

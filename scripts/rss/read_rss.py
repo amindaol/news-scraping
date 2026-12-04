@@ -1,6 +1,7 @@
 
 import csv
 import json
+import sys
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -10,6 +11,13 @@ from bs4 import BeautifulSoup
 from newspaper import Article
 from pymongo import MongoClient
 from selenium import webdriver
+
+# Direct execution adds scripts/rss to the import path.
+project_root = str(Path(__file__).resolve().parents[2])
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+from entity_extraction import extract_mentions, make_extraction_record
 
 
 def format_publication_date(entry):
@@ -182,21 +190,26 @@ try:
                 print(f"No text: {url}")
                 continue
 
+            article_document = {
+                "url": url,
+                "title": entry.get("title", ""),
+                "description": entry.get("summary", ""),
+                "author": entry.get("author", ""),
+                "publication_date": format_publication_date(entry),
+                "fetched_at": fetched_at,
+                "text": text,
+                "scraped_at": datetime.now(timezone.utc).isoformat(),
+            }
+            try:
+                mentions = next(extract_mentions([text]))
+                article_document["entity_extraction"] = make_extraction_record(mentions)
+            except Exception as error:
+                print(f"Entity extraction failed for {url}: {error}", file=sys.stderr)
+
             # Save new article to MongoDB
             result = collection.update_one(
                 {"url": url},
-                {
-                    "$setOnInsert": {
-                        "url": url,
-                        "title": entry.get("title", ""),
-                        "description": entry.get("summary", ""),
-                        "author": entry.get("author", ""),
-                        "publication_date": format_publication_date(entry),
-                        "fetched_at": fetched_at,
-                        "text": text,
-                        "scraped_at": datetime.now(timezone.utc).isoformat(),
-                    }
-                },
+                {"$setOnInsert": article_document},
                 upsert=True,
             )
 

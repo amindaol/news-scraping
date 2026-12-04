@@ -28,6 +28,7 @@ def get_articles():
                 "url": 1,
                 "publication_date": 1,
                 "text": 1,
+                "entity_extraction": 1,
             },
         )
     )
