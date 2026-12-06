@@ -1,3 +1,5 @@
+# Run the Streamlit news dashboard.
+
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -62,7 +64,6 @@ def display_chart(data, category, value, horizontal=False):
     st.altair_chart(chart, use_container_width=True)
 
 
-
 def display_wordcloud(data):
     ocean = ListedColormap([
         "#17324D",
@@ -92,7 +93,6 @@ def display_wordcloud(data):
     plt.close(fig)
 
 def set_all_sources(sources, selected):
-    """Update all source checkboxes together."""
     for source in sources:
         st.session_state[f"source_{source}"] = selected
 
@@ -156,7 +156,7 @@ def main():
                 f"{len(selected_sources)} of {len(available_sources)} sources selected",
                 use_container_width=True,
             ):
-                
+
                 button_col1, button_col2 = st.columns(2)
 
                 with button_col1:
@@ -181,12 +181,6 @@ def main():
                         key=f"source_{source}",
                     )
 
-        selected_sources = [
-            source
-            for source in available_sources
-            if st.session_state[f"source_{source}"]
-        ]
-
         filtered_articles = [
             article
             for article in time_filtered
@@ -194,14 +188,6 @@ def main():
             in selected_sources
         ]
         st.metric("Articles in selected period", len(filtered_articles))
-
-        source_counts = count_articles_by_source(
-            [
-                article["url"]
-                for article in filtered_articles
-                if article.get("url")
-            ]
-        )
 
         st.subheader("Articles by news source")
 
@@ -233,6 +219,9 @@ def main():
                 st.info("No articles found for the selected period.")
 
         else:
+            source_counts = count_articles_by_source(
+                article["url"] for article in filtered_articles if article.get("url")
+            )
             if source_counts:
                 display_chart(
                     source_counts,

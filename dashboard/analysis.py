@@ -1,3 +1,5 @@
+# Filter and aggregate news articles for the dashboard.
+
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
@@ -18,19 +20,16 @@ SOURCE_NAMES = {
 
 
 def get_source_name(url):
-    """Return the news source name based on the article URL."""
     hostname = urlparse(url).hostname or ""
     hostname = hostname.lower().removeprefix("www.")
     return SOURCE_NAMES.get(hostname, hostname or "Unknown")
 
 
 def count_articles_by_source(urls):
-    """Count articles grouped by news source."""
     return dict(Counter(get_source_name(url) for url in urls))
 
 
 def filter_articles_by_time(articles, hours=None, *, now=None):
-    """Filter articles published within the last N hours."""
     if hours is None:
         return articles
 
@@ -115,7 +114,7 @@ def get_most_common_entities(articles, limit=20, *, on_extraction_failure=None):
         surname = full_name.split()[-1]
         surname_matches.setdefault(surname, set()).add(full_name)
 
-    
+
     for surname, matches in surname_matches.items():
         if surname not in counts:
             continue
@@ -136,7 +135,6 @@ def get_most_common_entities(articles, limit=20, *, on_extraction_failure=None):
     return dict(counts.most_common(limit))
 
 def count_articles_over_time(articles):
-    """Count articles per source and publication date."""
     counts = Counter()
 
     for article in articles:
@@ -162,8 +160,6 @@ def count_articles_over_time(articles):
         {"Date": day, "Source": source, "Articles": count}
         for (day, source), count in sorted(counts.items())
     ]
-
-
 
 
 def _attention_change(count, article_count, previous_count, previous_article_count):
@@ -421,4 +417,3 @@ def count_topic_over_time(articles, keyword):
         current += timedelta(days=1)
 
     return results
-

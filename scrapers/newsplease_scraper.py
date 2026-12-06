@@ -1,3 +1,5 @@
+# Benchmark article extraction with NewsPlease.
+
 import csv
 from pathlib import Path
 from newsplease import NewsPlease
@@ -5,7 +7,6 @@ from newsplease import NewsPlease
 import datetime
 from newsplease.crawler.simple_crawler import SimpleCrawler
 
-# Paths
 input_file = Path("data/input/test_articles.csv")
 extractions_file = Path("data/extracted/extracted_articles.csv")
 extraction_results = []
@@ -13,11 +14,9 @@ html_results = []
 html_file = Path("results/html/newsplease_html.csv")
 html_file.parent.mkdir(parents=True, exist_ok=True)
 
-# Read articles from CSV
 with open(input_file, newline="", encoding="utf-8") as file:
     articles = list(csv.DictReader(file))
 
-# Scrape each article
 for article_info in articles:
     article_id = int(article_info["id"])
     source = article_info["source"]
@@ -26,7 +25,6 @@ for article_info in articles:
     print(f"Scraping article {article_id}: {source}")
 
     try:
-        # Retrieve HTML using NewsPlease's own crawler
         html = SimpleCrawler.fetch_url(url)
 
         if not html:
@@ -42,23 +40,19 @@ for article_info in articles:
             "html_length": html_length,
         })
 
-        # Extract article text from the retrieved HTML
         download_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         article = NewsPlease.from_html(html, url, download_date)
 
-        # Check if extraction failed
         if article is None or isinstance(article, dict):
             print("  Article extraction failed!")
             continue
 
-        # Extract main article text
         text = (article.maintext or "").strip()
 
         if not text:
             print("  No article text extracted!")
             continue
 
-        # Save extracted text
         extraction_results.append({
             "article_id": article_id,
             "method": "newsplease",
@@ -71,7 +65,6 @@ for article_info in articles:
         print(f"  Error: {error}")
 
 
-# Update NewsPlease results in the shared CSV
 with extractions_file.open("r", newline="", encoding="utf-8") as file:
     existing = list(csv.DictReader(file))
 
@@ -89,8 +82,7 @@ with extractions_file.open("w", newline="", encoding="utf-8") as file:
     )
     writer.writeheader()
     writer.writerows(existing)
-    
-# Save HTML measurements
+
 with html_file.open("w", newline="", encoding="utf-8") as file:
     writer = csv.DictWriter(
         file,

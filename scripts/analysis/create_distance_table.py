@@ -1,19 +1,13 @@
+# Build a comparison table of extraction distances.
 
 import csv
 from pathlib import Path
 
+from benchmark_methods import METHODS
+
 evaluation_dir = Path("results/evaluation")
 output_dir = Path("results/tables")
 output_dir.mkdir(parents=True, exist_ok=True)
-methods = [
-    "beautifulsoup",
-    "newspaper",
-    "newsplease",
-    "scrapy",
-    "selenium_chrome",
-    "selenium_firefox",
-]
-
 with (evaluation_dir / "evaluation.csv").open(encoding="utf-8", newline="") as f:
     evaluations = list(csv.DictReader(f))
 
@@ -29,7 +23,7 @@ for row in evaluations:
         }
 
     method = row["method"]
-    if method not in methods:
+    if method not in METHODS:
         continue
 
     if row["status"].strip().lower() == "extracted":
@@ -41,7 +35,7 @@ for row in evaluations:
         )
 
 columns = ["article_id", "article_url"]
-for method in methods:
+for method in METHODS:
     columns += [
         f"{method}_levenshtein_distance",
         f"{method}_sequence_matcher_distance",
@@ -57,4 +51,4 @@ with output.open("w", encoding="utf-8", newline="") as f:
 
 print(f"Created {output}")
 print(f"Articles: {len(articles)}")
-print(f"Methods: {len(methods)}")
+print(f"Methods: {len(METHODS)}")

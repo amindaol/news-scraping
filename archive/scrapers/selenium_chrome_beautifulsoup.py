@@ -1,3 +1,5 @@
+# Reproduce the original Chrome and BeautifulSoup benchmark.
+
 import csv
 from pathlib import Path
 
@@ -9,13 +11,11 @@ from selenium.common.exceptions import TimeoutException
 from bs4 import BeautifulSoup
 
 
-# Paths
 input_file = Path("data/input/test_articles.csv")
 extractions_file = Path("data/extracted/extracted_articles.csv")
 extraction_results = []
 html_results = []
 
-# CSS selectors based on website HTML structure
 selectors = {
     "The Guardian": "#maincontent .article-body-commercial-selector",
     "Euronews": ".c-article-content",
@@ -24,12 +24,10 @@ selectors = {
     "France 24": "article",
 }
 
-# Configure headless Chrome
 options = Options()
 options.add_argument("--headless=new")
 options.add_argument("--window-size=1920,1080")
 
-# Read articles
 with open(input_file, newline="", encoding="utf-8") as file:
     articles = list(csv.DictReader(file))
 
@@ -45,7 +43,6 @@ try:
         print(f"Scraping article {article_id}: {source}", flush=True)
 
         try:
-            # Open website
             driver.get(url)
 
             html_length = len(driver.page_source)
@@ -69,7 +66,6 @@ try:
                         f"{len(element.text.split())} words"
                     )
 
-            # Wait until article paragraphs contain text
             selector = selectors.get(source, "article")
 
             def article_has_text(driver):
@@ -93,7 +89,6 @@ try:
                 driver, 15
             ).until(article_has_text)
 
-            # Extract paragraphs from the loaded HTML
             soup = BeautifulSoup(article_element.get_attribute("outerHTML"), "html.parser")
 
             paragraphs = soup.find_all("p")
@@ -110,7 +105,6 @@ try:
                 print("  No text extracted!")
                 continue
 
-            # Save extracted text
             extraction_results.append({
                 "article_id": article_id,
                 "method": "selenium_chrome",
@@ -147,7 +141,6 @@ with html_output.open("w", newline="", encoding="utf-8") as file:
 
 print(f"Saved HTML measurements to {html_output}")
 
-# Update Chrome results in shared CSV
 with extractions_file.open("r", newline="", encoding="utf-8") as file:
     existing = list(csv.DictReader(file))
 

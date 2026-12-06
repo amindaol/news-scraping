@@ -1,22 +1,16 @@
+# Compare HTML retrieval and extraction outcomes.
 
 import csv
 from pathlib import Path
 
+from benchmark_methods import DIRECT_METHODS, METHODS
+
 HTML_RESULTS = Path("results/html")
 EVALUATION_RESULTS = Path("results/evaluation")
+SELENIUM_RESULTS = Path("results/selenium_combinations_all_four.csv")
 
 HTML_RESULTS.mkdir(parents=True, exist_ok=True)
 EVALUATION_RESULTS.mkdir(parents=True, exist_ok=True)
-
-METHODS = [
-    "beautifulsoup",
-    "newspaper",
-    "newsplease",
-    "scrapy",
-    "selenium_chrome",
-    "selenium_firefox",
-]
-
 
 def read_csv(path):
     with path.open(encoding="utf-8", newline="") as file:
@@ -30,25 +24,25 @@ def write_csv(path, columns, rows):
         writer.writerows(rows)
 
 
-# Load article IDs from the annotated dataset.
 articles = read_csv(Path("data/input/test_articles.csv"))
 article_ids = [row["id"] for row in articles]
 
-# Load HTML measurements.
 html_lengths = {}
 
-for method in METHODS:
+for method in DIRECT_METHODS:
     path = HTML_RESULTS / f"{method}_html.csv"
     for row in read_csv(path):
         html_lengths[(row["article_id"], method)] = int(row["html_length"])
 
-# Load extraction evaluation.
+for row in read_csv(SELENIUM_RESULTS):
+    if row["html_length"]:
+        html_lengths[(row["article_id"], row["method"])] = int(row["html_length"])
+
 evaluation = {
     (row["article_id"], row["method"]): row
     for row in read_csv(EVALUATION_RESULTS / "evaluation.csv")
 }
 
-# 1. HTML comparison: one row per article.
 comparison_rows = []
 
 for article_id in article_ids:
@@ -63,7 +57,6 @@ write_csv(
     comparison_rows,
 )
 
-# 2. Retrieval vs extraction: one row per article and method.
 status_rows = []
 
 for article_id in article_ids:
@@ -94,10 +87,9 @@ write_csv(
     status_rows,
 )
 
-print("Created results/html_comparison.csv")
-print("Created results/retrieval_extraction.csv")
+print(f"Created {HTML_RESULTS / 'html_comparison.csv'}")
+print(f"Created {HTML_RESULTS / 'retrieval_extraction.csv'}")
 
-# Print a short summary.
 print("\nMethod                 HTML retrieved   Extraction successful")
 for method in METHODS:
     rows = [r for r in status_rows if r["method"] == method]

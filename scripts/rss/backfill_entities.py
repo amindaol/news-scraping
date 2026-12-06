@@ -1,4 +1,4 @@
-"""Backfill versioned entity mentions from article text already in MongoDB."""
+# Backfill versioned entity mentions in MongoDB.
 
 import argparse
 import logging
@@ -12,13 +12,13 @@ project_root = str(Path(__file__).resolve().parents[2])
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
-from dashboard.database import COLLECTION_NAME, DATABASE_NAME, MONGO_URI
 from entity_extraction import (
     EXTRACTION_VERSION,
     extract_mentions,
     make_extraction_record,
     read_stored_mentions,
 )
+from mongo_settings import COLLECTION_NAME, DATABASE_NAME, MONGO_URI
 
 
 LOGGER = logging.getLogger(__name__)
@@ -132,7 +132,9 @@ def _positive_int(value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Backfill versioned entity mentions from article text already in MongoDB."
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="report candidates (the default)")
     mode.add_argument("--apply", action="store_true", help="write extraction records")

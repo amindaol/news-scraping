@@ -1,3 +1,5 @@
+# Test stored mentions and dashboard extraction fallback.
+
 import subprocess
 import sys
 import unittest

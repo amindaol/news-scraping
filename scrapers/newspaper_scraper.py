@@ -1,18 +1,17 @@
+# Benchmark article extraction with Newspaper4k.
+
 import csv
 from pathlib import Path
 from newspaper import Article
 
-# Paths
 input_file = Path("data/input/test_articles.csv")
 extractions_file = Path("data/extracted/extracted_articles.csv")
 extraction_results = []
 html_results = []
 
-# Read articles from CSV
 with open(input_file, newline="", encoding="utf-8") as file:
     articles = list(csv.DictReader(file))
 
-# Scrape each article
 for article_info in articles:
     article_id = int(article_info["id"])
     source = article_info["source"]
@@ -21,7 +20,6 @@ for article_info in articles:
     print(f"Scraping article {article_id}: {source}")
 
     try:
-        # Download and parse article
         article = Article(url)
         article.download()
         html_length = len(article.html)
@@ -33,14 +31,12 @@ for article_info in articles:
         })
         article.parse()
 
-        # Extract article text
         text = article.text.strip()
 
         if not text:
             print("  No article text extracted!")
             continue
 
-        # Save extracted text
         extraction_results.append({
             "article_id": article_id,
             "method": "newspaper",
@@ -52,11 +48,9 @@ for article_info in articles:
     except Exception as error:
         print(f"  Error: {error}")
 
-# Update Newspaper3k results in the shared CSV
 with extractions_file.open("r", newline="", encoding="utf-8") as file:
     existing = list(csv.DictReader(file))
 
-# Keep extractions from other methods
 existing = [
     row for row in existing
     if row["method"] != "newspaper"
@@ -72,7 +66,6 @@ with extractions_file.open("w", newline="", encoding="utf-8") as file:
     writer.writeheader()
     writer.writerows(existing)
 
-# Save HTML measurements
 html_output = Path("results/html/newspaper_html.csv")
 html_output.parent.mkdir(parents=True, exist_ok=True)
 

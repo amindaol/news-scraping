@@ -1,10 +1,11 @@
+# Render the animated tag cloud.
+
 import json
 
 import streamlit.components.v1 as components
 
 
 def display_animated_tagcloud(data):
-    """Show the most-mentioned words and changes between seven-day periods."""
     if not data:
         return
 

@@ -1,3 +1,5 @@
+# Test animated tag cloud comparisons and interface text.
+
 import unittest
 from unittest.mock import patch
 

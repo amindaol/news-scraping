@@ -1,3 +1,5 @@
+# Test RSS ingestion and feed failure handling.
+
 import io
 import os
 import runpy
@@ -66,7 +68,7 @@ class RssEntityExtractionTests(unittest.TestCase):
             metadata_text = metadata.read_text(encoding="utf-8")
 
         return SimpleNamespace(
-            collection=collection, browser=browser, chrome=chrome, mongo=mongo,
+            collection=collection, chrome=chrome, mongo=mongo,
             stdout=stdout.getvalue(), stderr=stderr.getvalue(), exit_code=exit_code,
             metadata=metadata_text,
         )

@@ -1,3 +1,5 @@
+# Test WordStream intervals, counts, and chart data.
+
 import json
 import unittest
 from datetime import datetime, timedelta

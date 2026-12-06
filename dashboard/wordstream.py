@@ -1,10 +1,11 @@
+# Render the interactive WordStream timeline.
+
 import json
 
 import streamlit.components.v1 as components
 
 
 def display_wordstream(data):
-    """Render an interactive streamgraph with labels inside prominent bands."""
     data_json = json.dumps(data).replace("<", "\\u003c")
     html = """
     <meta charset="utf-8">

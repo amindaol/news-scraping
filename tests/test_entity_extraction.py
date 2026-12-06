@@ -1,3 +1,5 @@
+# Test shared extraction, validation, and surname merging.
+
 import subprocess
 import sys
 import unittest

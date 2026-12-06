@@ -1,3 +1,4 @@
+# Collect RSS articles and their entity mentions in MongoDB.
 
 import csv
 import json
@@ -18,6 +19,7 @@ if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 from entity_extraction import extract_mentions, make_extraction_record
+from mongo_settings import COLLECTION_NAME, DATABASE_NAME, MONGO_URI
 
 
 def format_publication_date(entry):
@@ -164,8 +166,8 @@ if not entries:
     print("No RSS entries to process.")
     sys.exit(0)
 
-client = MongoClient("mongodb://localhost:27017/")
-collection = client["news_scraping"]["articles"]
+client = MongoClient(MONGO_URI)
+collection = client[DATABASE_NAME][COLLECTION_NAME]
 collection.create_index("url", unique=True)
 driver = None
 
@@ -180,7 +182,6 @@ try:
         if not url:
             continue
 
-        # Skip known audio and video URL paths
         if any(
             path in url
             for path in [
@@ -194,7 +195,6 @@ try:
             skipped += 1
             continue
 
-        # Skip articles already stored in MongoDB
         if collection.find_one({"url": url}):
             skipped += 1
             continue
@@ -208,13 +208,11 @@ try:
             driver.get(url)
             html = driver.page_source
 
-            # Skip video-only pages based on structured metadata
             if is_video_page(html):
                 skipped += 1
                 print(f"Skipped video page (Schema.org): {url}")
                 continue
 
-            # Extract article text
             article = Article(url)
             article.html = html
             article.parse()
@@ -247,7 +245,6 @@ try:
             except Exception as error:
                 print(f"Entity extraction failed for {url}: {error}", file=sys.stderr)
 
-            # Save new article to MongoDB
             result = collection.update_one(
                 {"url": url},
                 {"$setOnInsert": article_document},

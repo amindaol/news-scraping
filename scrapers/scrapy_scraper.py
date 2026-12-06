@@ -1,3 +1,4 @@
+# Benchmark article extraction with Scrapy.
 
 import csv
 from pathlib import Path
@@ -61,7 +62,6 @@ class NewsSpider(scrapy.Spider):
             print(f"  Article {article_id}: HTTP {response.status}")
             return
 
-        # Measure retrieved HTML before extracting article text
         html_length = len(response.text)
 
         self.html_results.append({
@@ -72,7 +72,6 @@ class NewsSpider(scrapy.Spider):
 
         print(f"  Article {article_id}: Retrieved HTML: {html_length} characters")
 
-        # Select article body based on website HTML structure
         selector = ARTICLE_SELECTORS.get(source, "article")
         article = response.css(selector)
 
@@ -80,7 +79,6 @@ class NewsSpider(scrapy.Spider):
             print(f"  Article {article_id}: Article body not found!")
             return
 
-        # Extract text from paragraphs, including nested elements
         paragraphs = article.css("p")
         extracted_paragraphs = []
 
@@ -109,7 +107,6 @@ class NewsSpider(scrapy.Spider):
         print(f"  Request failed: {failure.value}")
 
     def closed(self, reason):
-        # Replace previous Scrapy extractions
         with EXTRACTIONS_FILE.open("r", newline="", encoding="utf-8") as file:
             existing = list(csv.DictReader(file))
 
@@ -128,7 +125,6 @@ class NewsSpider(scrapy.Spider):
             writer.writeheader()
             writer.writerows(existing)
 
-        # Save HTML measurements
         HTML_FILE.parent.mkdir(parents=True, exist_ok=True)
 
         with HTML_FILE.open("w", newline="", encoding="utf-8") as file:

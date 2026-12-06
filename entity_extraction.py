@@ -1,4 +1,4 @@
-"""Extract ordered entity and topic mentions from article text."""
+# Extract and validate ordered news entity and topic mentions.
 
 from functools import lru_cache
 from itertools import chain

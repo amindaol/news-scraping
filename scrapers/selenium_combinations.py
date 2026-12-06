@@ -1,3 +1,5 @@
+# Compare browser retrieval with four article extractors.
+
 import csv
 from pathlib import Path
 
@@ -65,7 +67,7 @@ results = []
 
 for browser in ["chrome", "firefox"]:
     print(f"\n--- Selenium {browser}: All four extractors ---")
-    
+
     driver = create_driver(browser)
 
     try:
@@ -77,7 +79,7 @@ for browser in ["chrome", "firefox"]:
                 driver.get(url)
                 html = driver.page_source
 
-                
+
                 for method, extractor in [
                     ("beautifulsoup", extract_with_beautifulsoup),
                     ("newspaper", extract_with_newspaper),
@@ -113,7 +115,7 @@ for browser in ["chrome", "firefox"]:
                             f"FAILED ({error})"
                         )
 
-            
+
             except Exception as error:
                 for method in ["beautifulsoup", "newspaper", "newsplease", "scrapy"]:
                     results.append({
