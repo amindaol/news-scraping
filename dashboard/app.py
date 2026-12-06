@@ -1,4 +1,5 @@
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import altair as alt
@@ -8,6 +9,7 @@ import matplotlib.pyplot as plt
 
 from matplotlib.colors import ListedColormap
 from visualizations import display_animated_tagcloud
+from wordstream import display_wordstream
 from wordcloud import WordCloud
 
 # Streamlit adds the dashboard directory to the import path.
@@ -17,6 +19,7 @@ if project_root not in sys.path:
 
 from database import get_articles
 from analysis import (
+    build_wordstream,
     count_articles_by_source,
     count_articles_over_time,
     count_topic_over_time,
@@ -124,10 +127,9 @@ def main():
                 label_visibility="collapsed",
             )
 
-        time_filtered = filter_articles_by_time(
-            articles,
-            hours=TIME_RANGES[selected_range],
-        )
+        hours = TIME_RANGES[selected_range]
+        now = datetime.now(timezone.utc)
+        time_filtered = filter_articles_by_time(articles, hours=hours, now=now)
 
         available_sources = sorted({
             get_source_name(article["url"])
@@ -244,7 +246,7 @@ def main():
 
         view = st.segmented_control(
             "How to show mentions",
-            options=["Bar chart", "Tag cloud", "Animated tag cloud"],
+            options=["Bar chart", "Tag cloud", "Animated tag cloud", "WordStream"],
             default="Bar chart",
             key="entity_view",
         )
@@ -255,7 +257,24 @@ def main():
             nonlocal failed_extractions
             failed_extractions += 1
 
-        if view == "Animated tag cloud":
+        if view == "WordStream":
+            st.subheader("WordStream")
+            stream_data = build_wordstream(
+                filtered_articles,
+                hours=hours,
+                now=now,
+                on_extraction_failure=count_extraction_failure,
+            )
+            if stream_data["names"]:
+                display_wordstream(stream_data)
+            elif not filtered_articles:
+                st.info("No articles to show for your selection.")
+            elif hours is None and not stream_data["periods"]:
+                st.info("No complete seven-day period to show for your selection.")
+            else:
+                st.info("No mentions to show for your selection.")
+
+        elif view == "Animated tag cloud":
             animation_data = count_entities_over_time(
                 filtered_articles,
                 on_extraction_failure=count_extraction_failure,
