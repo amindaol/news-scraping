@@ -283,7 +283,7 @@ def main():
             if animation_data:
                 display_animated_tagcloud(animation_data)
             else:
-                st.subheader("What's making headlines?")
+                st.subheader("Animated tag cloud")
                 if filtered_articles:
                     st.info("No publication dates to show for your selection.")
                 else:

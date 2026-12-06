@@ -23,8 +23,8 @@ def display_animated_tagcloud(data):
         h1 { font-size: clamp(24px, 4vw, 32px); }
         h2 { font-size: 15px; }
         p { line-height: 1.45; }
-        .intro, .empty, .detail, .chart-help { color: #53606d; }
-        .intro { margin-top: 4px; font-size: 14px; }
+        .caption, .empty, .detail { color: #53606d; }
+        .panel .caption { margin-top: 4px; font-size: 14px; }
         .period { margin-top: 8px; font-size: 19px; font-weight: 650; }
         .legend {
             display: flex;
@@ -78,10 +78,6 @@ def display_animated_tagcloud(data):
         :focus-visible { outline: 2px solid #245a73; outline-offset: 2px; }
         .panel .detail { margin: 2px 0 0; overflow-wrap: anywhere; }
         .detail:empty { display: none; }
-        .chart-help { margin-top: 8px; font-size: 13px; }
-        .chart-help summary { cursor: pointer; }
-        .chart-help p { margin-top: 4px; }
-        .chart-help:not([open]) > p { display: none; }
         #controls {
             display: flex;
             align-items: center;
@@ -114,20 +110,18 @@ def display_animated_tagcloud(data):
     </style>
 
     <header>
-        <h1>What's making headlines?</h1>
-        <p class="intro">People, places, organisations and topics most mentioned in your selected news sources.</p>
+        <h1>Animated tag cloud</h1>
         <p class="period" id="period"></p>
     </header>
 
     <div id="controls">
         <button id="play" type="button">▶ Play</button>
-        <label for="timeline">Choose a period</label>
-        <input id="timeline" type="range" min="0" value="0" aria-describedby="timeline-help">
+        <input id="timeline" type="range" min="0" value="0" aria-label="Timeline">
     </div>
 
     <div class="panels">
         <section class="panel" aria-labelledby="dropped-heading">
-            <h2 id="dropped-heading">Left top 25</h2>
+            <h2 id="dropped-heading">Dropped out</h2>
             <p class="empty" id="dropped-empty"></p>
             <ul class="comparison-list" id="dropped"></ul>
         </section>
@@ -136,28 +130,20 @@ def display_animated_tagcloud(data):
             <p class="empty" id="cloud-empty" hidden></p>
             <svg id="cloud" viewBox="0 0 900 440" aria-label="Animated word cloud"></svg>
             <p class="detail" id="detail" aria-live="polite"></p>
-            <p class="intro">Bigger words had more mentions.</p>
+            <p class="caption">Size = mentions · Colour = change in mentions per 100 articles</p>
             <ul class="legend" aria-label="Changes in attention">
-                <li><b class="more" aria-hidden="true">↑</b> Getting more attention</li>
-                <li><b class="less" aria-hidden="true">↓</b> Getting less attention</li>
-                <li><b class="same" aria-hidden="true">●</b> Stable attention</li>
+                <li><b class="more" aria-hidden="true">↑</b> Rising</li>
+                <li><b class="less" aria-hidden="true">↓</b> Falling</li>
+                <li><b class="same" aria-hidden="true">●</b> Stable</li>
             </ul>
         </section>
 
         <section class="panel" aria-labelledby="entered-heading">
-            <h2 id="entered-heading">New in top 25</h2>
+            <h2 id="entered-heading">New entries</h2>
             <p class="empty" id="entered-empty"></p>
             <ul class="comparison-list" id="entered"></ul>
         </section>
     </div>
-
-    <details class="chart-help">
-        <summary>How to read this chart</summary>
-        <p id="timeline-help">Each view covers seven days. Each step shifts the period by one day. The date and source filters set which articles are included.</p>
-        <p id="comparison"></p>
-        <p>Colours compare mentions per 100 articles. Changes of 5% or less are stable. Hover over or focus a word to see its counts and rates.</p>
-        <p>The side lists compare the top 25 with the previous period. Words that left the list may still be in the news.</p>
-    </details>
 
     <p id="status" role="status">Loading the word cloud…</p>
 
@@ -194,11 +180,12 @@ def display_animated_tagcloud(data):
     }
 
     function describe(word, frame, previous) {
-        const now = mentionsAndRate(word.value, frame.article_count);
-        if (!previous) return word.text + ": " + now + " · no earlier period to compare";
-        const before = mentionsAndRate(word.previous_value, previous.article_count);
+        const now = rangeLabel(frame) + ": " + mentionsAndRate(word.value, frame.article_count);
+        if (!previous) return word.text + " — " + now + ". No earlier period to compare.";
+        const before = rangeLabel(previous) + ": " + mentionsAndRate(word.previous_value, previous.article_count);
         const comparison = word.attention === null ? " No rate comparison." : "";
-        return word.text + " — Now: " + now + ". Before: " + before + "." + comparison;
+        return word.text + " — Now: " + now + ". Before: " + before + "." + comparison +
+            " Stable means within 5% of the previous rate.";
     }
 
     function wordButton(word, description) {
@@ -289,9 +276,6 @@ def display_animated_tagcloud(data):
             const previous = frames[index - 1];
             timeline.setAttribute("aria-valuetext", range);
             document.getElementById("period").textContent = range;
-            document.getElementById("comparison").textContent = previous
-                ? "Compared with " + rangeLabel(previous)
-                : "No earlier period to compare.";
             const emptyList = previous ? "None" : "—";
             const describeWord = word => describe(word, frame, previous);
             updateList("dropped", frame.dropped, emptyList, describeWord);

@@ -1,6 +1,8 @@
 import unittest
+from unittest.mock import patch
 
 from dashboard.analysis import _attention_change, count_entities_over_time
+from dashboard.visualizations import display_animated_tagcloud
 from entity_extraction import make_extraction_record
 
 
@@ -10,6 +12,27 @@ def article(date, counts):
 
 
 class AnimationComparisonTests(unittest.TestCase):
+    def test_animation_uses_short_visible_copy_and_keeps_comparison_details(self):
+        periods = count_entities_over_time([article("2026-11-02T10:00:00Z", {"Paris": 4})])
+        with patch("dashboard.visualizations.components.html") as component:
+            display_animated_tagcloud(periods)
+        markup = component.call_args.args[0]
+        for text in (
+            "<h1>Animated tag cloud</h1>",
+            ">Dropped out</h2>",
+            ">New entries</h2>",
+            " Rising</li>",
+            " Falling</li>",
+            " Stable</li>",
+            "Size = mentions · Colour = change in mentions per 100 articles",
+            'aria-label="Timeline"',
+            "within 5% of the previous rate",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(text, markup)
+        self.assertNotIn("Choose a period", markup)
+        self.assertNotIn("How to read this chart", markup)
+
     def test_exact_counts_for_entrants_and_departures_outside_top_40(self):
         first_counts = {"Outgoing": 7, **{f"Old {i:02}": 3 for i in range(41)}, "Incoming": 2}
         last_counts = {"Incoming": 9, **{f"New {i:02}": 3 for i in range(41)}, "Outgoing": 1}
