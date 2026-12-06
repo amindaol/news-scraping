@@ -75,9 +75,33 @@ def is_video_page(html):
     )
 
 
-client = MongoClient("mongodb://localhost:27017/")
-collection = client["news_scraping"]["articles"]
-collection.create_index("url", unique=True)
+def fetch_feed_entries(url):
+    """Return usable entries, an empty list for a valid empty feed, or None on failure."""
+    try:
+        feed = feedparser.parse(url)
+    except Exception as error:
+        print(f"RSS fetch failed for {url}: {error}", file=sys.stderr)
+        return None
+
+    status = feed.get("status")
+    if status is not None and status >= 400:
+        print(f"RSS fetch failed for {url}: HTTP {status}", file=sys.stderr)
+        return None
+
+    entries = feed.get("entries", [])
+    if feed.get("bozo"):
+        error = feed.get("bozo_exception") or "invalid feed response"
+        print(f"RSS fetch or parsing error for {url}: {error}", file=sys.stderr)
+        if not entries:
+            return None
+    elif not entries and not feed.get("version") and status != 304:
+        print(f"RSS parsing failed for {url}: response is not a recognised feed", file=sys.stderr)
+        return None
+
+    if not entries:
+        print(f"RSS feed returned no entries: {url}")
+    return entries
+
 
 rss_file = Path("scripts/rss/rss_feeds.csv")
 
@@ -90,10 +114,17 @@ with rss_file.open("r", encoding="utf-8", newline="") as file:
     ]
 
 entries = []
+successful_feeds = 0
 
 for rss_url in rss_urls:
-    feed = feedparser.parse(rss_url)
-    entries.extend(feed.entries)
+    feed_entries = fetch_feed_entries(rss_url)
+    if feed_entries is not None:
+        successful_feeds += 1
+        entries.extend(feed_entries)
+
+if not successful_feeds:
+    print(f"No RSS feeds could be collected ({len(rss_urls)} attempted).", file=sys.stderr)
+    sys.exit(1)
 
 print(f"Found {len(entries)} RSS entries")
 
@@ -129,9 +160,14 @@ with output_file.open("w", newline="", encoding="utf-8") as file:
 
 print(f"Saved {len(entries)} RSS entries to {output_file}")
 
-options = webdriver.ChromeOptions()
-options.add_argument("--headless=new")
-driver = webdriver.Chrome(options=options)
+if not entries:
+    print("No RSS entries to process.")
+    sys.exit(0)
+
+client = MongoClient("mongodb://localhost:27017/")
+collection = client["news_scraping"]["articles"]
+collection.create_index("url", unique=True)
+driver = None
 
 saved = 0
 skipped = 0
@@ -162,6 +198,11 @@ try:
         if collection.find_one({"url": url}):
             skipped += 1
             continue
+
+        if driver is None:
+            options = webdriver.ChromeOptions()
+            options.add_argument("--headless=new")
+            driver = webdriver.Chrome(options=options)
 
         try:
             driver.get(url)
@@ -227,7 +268,8 @@ try:
             print(f"Failed: {url}: {error}")
 
 finally:
-    driver.quit()
+    if driver is not None:
+        driver.quit()
     client.close()
 
 print(f"Done. Saved: {saved}, skipped: {skipped}, failed: {failed}")
