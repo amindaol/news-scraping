@@ -25,7 +25,6 @@ LOGGER = logging.getLogger(__name__)
 
 
 def _update_article(collection, article, mentions):
-    """Write only if the stored text and extraction still match the read."""
     query = {"_id": article["_id"]}
     comparisons = [{"$eq": ["$text", {"$literal": article["text"]}]}]
     if "entity_extraction" in article:

@@ -35,7 +35,6 @@ def _load_pipeline():
 
 
 def extract_mentions(texts):
-    """Yield one ordered list of (text, label) mentions per input text."""
     texts = iter(texts)
     first_text = next(texts, None)
     if first_text is None:
@@ -56,7 +55,6 @@ def extract_mentions(texts):
 
 
 def read_stored_mentions(extraction):
-    """Return ordered mentions for a valid current record, or None."""
     if not isinstance(extraction, dict):
         return None
 

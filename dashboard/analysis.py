@@ -98,7 +98,6 @@ def _article_mentions(articles, on_extraction_failure):
 
 
 def get_most_common_entities(articles, limit=20, *, on_extraction_failure=None):
-    """Count entities and topics, merging unambiguous person names."""
     counts = Counter()
     full_names = set()
 
@@ -204,7 +203,6 @@ def _mentions_by_period(grouped, on_extraction_failure):
 
 
 def _rolling_mentions(articles_by_day, daily_counts, start_date, end_date):
-    """Yield seven-day mention counts and article totals for each calendar date."""
     current = start_date
     while current <= end_date:
         combined = Counter()
@@ -220,7 +218,6 @@ def _rolling_mentions(articles_by_day, daily_counts, start_date, end_date):
 
 
 def count_entities_over_time(articles, limit=25, *, on_extraction_failure=None):
-    """Build rolling 7-day tag-cloud data with frames starting no earlier than Nov 2, 2026."""
     articles_by_day = _articles_by_publication_period(articles)
     if not articles_by_day:
         return []
@@ -310,7 +307,6 @@ def _wordstream_buckets(articles, hours, minutes, now, on_extraction_failure):
 
 
 def build_wordstream(articles, limit=8, *, hours=None, now=None, on_extraction_failure=None):
-    """Return exact counts in intervals suited to the selected time filter."""
     if now is None:
         now = datetime.now(timezone.utc)
     if hours is None:
@@ -354,7 +350,6 @@ def build_wordstream(articles, limit=8, *, hours=None, now=None, on_extraction_f
 
 
 def count_topic_over_time(articles, keyword):
-    """Count articles mentioning a keyword per day and source, including zeros."""
     keyword = keyword.strip().casefold()
     if not keyword:
         return []

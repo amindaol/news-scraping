@@ -78,7 +78,6 @@ def is_video_page(html):
 
 
 def fetch_feed_entries(url):
-    """Return usable entries, an empty list for a valid empty feed, or None on failure."""
     try:
         feed = feedparser.parse(url)
     except Exception as error:
@@ -218,7 +217,6 @@ try:
             article.parse()
             text = article.text.strip()
 
-            # Keep existing fallback video filter
             if "Video by:" in text and "video player" in text:
                 skipped += 1
                 print(f"Skipped video page: {url}")
