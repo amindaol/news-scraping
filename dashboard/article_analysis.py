@@ -146,3 +146,16 @@ def count_topic_over_time(articles, keyword):
         current += timedelta(days=1)
 
     return results
+
+
+def summarize_keyword_activity(rows, article_count):
+    mentions = 0
+    sources = set()
+    for row in rows:
+        count = row["Articles"]
+        mentions += count
+        if count > 0:
+            sources.add(row["Source"])
+
+    percentage = mentions / article_count * 100 if article_count else 0
+    return mentions, len(sources), percentage

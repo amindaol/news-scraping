@@ -4,15 +4,10 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import altair as alt
-import pandas as pd
 import streamlit as st
-import matplotlib.pyplot as plt
 
-from matplotlib.colors import ListedColormap
-from visualizations import display_animated_tagcloud
+from animated_tagcloud import display_animated_tagcloud
 from wordstream import display_wordstream
-from wordcloud import WordCloud
 
 # Streamlit adds the dashboard directory to the import path.
 project_root = str(Path(__file__).resolve().parents[1])
@@ -26,6 +21,13 @@ from dashboard.article_analysis import (
     count_topic_over_time,
     filter_articles_by_time,
     get_source_name,
+    summarize_keyword_activity,
+)
+from dashboard.charts import (
+    display_chart,
+    display_keyword_timeline,
+    display_source_timeline,
+    display_wordcloud,
 )
 from dashboard.entity_analysis import get_most_common_entities
 from dashboard.temporal_analysis import build_wordstream, count_entities_over_time
@@ -38,58 +40,6 @@ TIME_RANGES = {
     "Last 7 days": 168,
 }
 
-
-def display_chart(data, category, value, horizontal=False):
-    df = pd.DataFrame(
-        data.items(),
-        columns=[category, value],
-    ).sort_values(value, ascending=False)
-
-    order = df[category].tolist()
-
-    if horizontal:
-        chart = alt.Chart(df).mark_bar().encode(
-            x=alt.X(f"{value}:Q", title=value),
-            y=alt.Y(f"{category}:N", sort=order, title=category),
-            tooltip=[category, value],
-        )
-    else:
-        chart = alt.Chart(df).mark_bar().encode(
-            x=alt.X(f"{category}:N", sort=order, title=category),
-            y=alt.Y(f"{value}:Q", title=value),
-            tooltip=[category, value],
-        )
-
-    st.altair_chart(chart, use_container_width=True)
-
-
-def display_wordcloud(data):
-    ocean = ListedColormap([
-        "#17324D",
-        "#276B82",
-        "#56A3A6",
-        "#A3D5CE",
-    ])
-    cloud = WordCloud(
-        width=1400,
-        height=500,
-        background_color="white",
-        colormap=ocean,
-        prefer_horizontal=1.0,
-        relative_scaling=0.25,
-        max_font_size=85,
-        min_font_size=18,
-        margin=12,
-        random_state=42,
-        collocations=False,
-    ).generate_from_frequencies(data)
-
-    fig, ax = plt.subplots(figsize=(14, 5))
-    ax.imshow(cloud, interpolation="bilinear")
-    ax.axis("off")
-
-    st.pyplot(fig, use_container_width=True)
-    plt.close(fig)
 
 def set_all_sources(sources, selected):
     for source in sources:
@@ -201,19 +151,7 @@ def main():
             timeline_data = count_articles_over_time(filtered_articles)
 
             if timeline_data:
-                timeline_df = pd.DataFrame(timeline_data)
-                timeline_df["Date"] = pd.to_datetime(timeline_df["Date"])
-
-                line_chart = alt.Chart(timeline_df).mark_line(
-                    point=True
-                ).encode(
-                    x=alt.X("Date:T", title="Publication date"),
-                    y=alt.Y("Articles:Q", title="Number of articles"),
-                    color=alt.Color("Source:N", title="News source"),
-                    tooltip=["Date:T", "Source:N", "Articles:Q"],
-                )
-
-                st.altair_chart(line_chart, use_container_width=True)
+                display_source_timeline(timeline_data)
             else:
                 st.info("No articles found for the selected period.")
 
@@ -318,18 +256,8 @@ def main():
             )
 
             if topic_data:
-                topic_df = pd.DataFrame(topic_data)
-                topic_df["Date"] = pd.to_datetime(topic_df["Date"])
-
-                total_mentions = topic_df["Articles"].sum()
-                sources_mentioning = topic_df.loc[
-                    topic_df["Articles"] > 0, "Source"
-                ].nunique()
-
-                total_articles = len(filtered_articles)
-                percentage = (
-                    total_mentions / total_articles * 100
-                    if total_articles else 0
+                total_mentions, sources_mentioning, percentage = summarize_keyword_activity(
+                    topic_data, len(filtered_articles)
                 )
 
                 col1, col2, col3 = st.columns(3)
@@ -337,7 +265,7 @@ def main():
                 with col1:
                     st.metric(
                         "Articles mentioning topic",
-                        int(total_mentions),
+                        total_mentions,
                     )
 
                 with col2:
@@ -352,23 +280,7 @@ def main():
                         f"{percentage:.1f}%",
                     )
 
-                topic_chart = alt.Chart(topic_df).mark_line(
-                    point=True
-                ).encode(
-                    x=alt.X(
-                        "yearmonthdate(Date):T",
-                        title="Publication date",
-                        axis=alt.Axis(format="%d %b", tickCount="day"),
-                    ),
-                    y=alt.Y("Articles:Q", title="Number of articles"),
-                    color=alt.Color("Source:N", title="News source"),
-                    tooltip=["Date:T", "Source:N", "Articles:Q"],
-                )
-
-                st.altair_chart(
-                    topic_chart,
-                    use_container_width=True,
-                )
+                display_keyword_timeline(topic_data)
             else:
                 st.info("No articles found mentioning this topic.")
 

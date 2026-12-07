@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from dashboard.temporal_analysis import _attention_change, count_entities_over_time
-from dashboard.visualizations import display_animated_tagcloud
+from dashboard.animated_tagcloud import display_animated_tagcloud
 from entity_extraction import make_extraction_record
 
 
@@ -16,7 +16,7 @@ def article(date, counts):
 class AnimationComparisonTests(unittest.TestCase):
     def test_animation_uses_short_visible_copy_and_keeps_comparison_details(self):
         periods = count_entities_over_time([article("2026-11-02T10:00:00Z", {"Paris": 4})])
-        with patch("dashboard.visualizations.components.html") as component:
+        with patch("dashboard.animated_tagcloud.components.html") as component:
             display_animated_tagcloud(periods)
         markup = component.call_args.args[0]
         for text in (
