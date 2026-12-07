@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from dashboard.analysis import count_entities_over_time, get_most_common_entities
+from dashboard.entity_analysis import get_most_common_entities
+from dashboard.temporal_analysis import count_entities_over_time
 from dashboard.database import get_articles
 from entity_extraction import EXTRACTION_VERSION, extract_mentions
 
@@ -39,7 +40,8 @@ class DashboardStoredMentionTests(unittest.TestCase):
                 """
 import sys
 from unittest.mock import patch
-from dashboard.analysis import count_entities_over_time, get_most_common_entities
+from dashboard.entity_analysis import get_most_common_entities
+from dashboard.temporal_analysis import count_entities_over_time
 from entity_extraction import EXTRACTION_VERSION
 
 def article(mentions):
@@ -50,7 +52,7 @@ def article(mentions):
     }
 
 articles = [article([]), article([{"text": "Paris", "label": "GPE"}] * 2)]
-with patch("dashboard.analysis.extract_mentions") as fallback:
+with patch("dashboard.entity_analysis.extract_mentions") as fallback:
     assert get_most_common_entities(articles) == {"Paris": 2}
     frame, = count_entities_over_time(articles)
     assert frame["words"] == [
@@ -77,7 +79,7 @@ assert "spacy" not in sys.modules
             {"text": " "},
         ]
         with patch(
-            "dashboard.analysis.extract_mentions",
+            "dashboard.entity_analysis.extract_mentions",
             return_value=iter([[("Rome", "GPE")], [("Berlin", "GPE")], [("Oslo", "GPE")]]),
         ) as fallback:
             result = get_most_common_entities(articles, limit=None)
@@ -106,7 +108,7 @@ assert "spacy" not in sys.modules
                 yield [("Rome" if text == "first" else "Oslo", "GPE")]
 
         failed = Mock()
-        with patch("dashboard.analysis.extract_mentions", side_effect=extract):
+        with patch("dashboard.entity_analysis.extract_mentions", side_effect=extract):
             static = get_most_common_entities(articles, on_extraction_failure=failed)
             animated = count_entities_over_time(articles, on_extraction_failure=failed)
 
@@ -133,7 +135,7 @@ assert "spacy" not in sys.modules
         for article, mentions in zip(articles, extract_mentions(a["text"] for a in articles)):
             article["entity_extraction"] = stored_extraction(mentions)
 
-        with patch("dashboard.analysis.extract_mentions") as fallback:
+        with patch("dashboard.entity_analysis.extract_mentions") as fallback:
             self.assertEqual(
                 list(get_most_common_entities(articles, limit=None).items()), runtime_counts
             )

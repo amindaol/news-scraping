@@ -20,16 +20,15 @@ if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 from database import get_articles
-from analysis import (
-    build_wordstream,
+from dashboard.article_analysis import (
     count_articles_by_source,
     count_articles_over_time,
     count_topic_over_time,
-    count_entities_over_time,
     filter_articles_by_time,
-    get_most_common_entities,
     get_source_name,
 )
+from dashboard.entity_analysis import get_most_common_entities
+from dashboard.temporal_analysis import build_wordstream, count_entities_over_time
 
 
 TIME_RANGES = {

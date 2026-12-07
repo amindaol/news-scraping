@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
-from dashboard.analysis import build_wordstream, count_entities_over_time
+from dashboard.temporal_analysis import build_wordstream, count_entities_over_time
 from dashboard.wordstream import display_wordstream
 from entity_extraction import make_extraction_record
 
@@ -25,7 +25,7 @@ class WordStreamTests(unittest.TestCase):
             article(2, {**names, "Major topic": 1}),
             article(9, {"Major topic": 15}),
         ]
-        with patch("dashboard.analysis.extract_mentions") as fallback:
+        with patch("dashboard.entity_analysis.extract_mentions") as fallback:
             data = build_wordstream(articles)
             animation = count_entities_over_time(articles)
         fallback.assert_not_called()

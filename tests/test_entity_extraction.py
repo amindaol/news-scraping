@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dashboard.analysis import count_entities_over_time, get_most_common_entities
+from dashboard.entity_analysis import get_most_common_entities
+from dashboard.temporal_analysis import count_entities_over_time
 from entity_extraction import extract_mentions, make_extraction_record, read_stored_mentions
 
 
@@ -17,7 +18,7 @@ class EntityExtractionTests(unittest.TestCase):
                 sys.executable,
                 "-B",
                 "-c",
-                "import sys; from dashboard.analysis import get_most_common_entities; "
+                "import sys; from dashboard.entity_analysis import get_most_common_entities; "
                 "assert get_most_common_entities([{}, {'text': '  '}]) == {}; "
                 "assert 'spacy' not in sys.modules",
             ],
@@ -80,7 +81,7 @@ class EntityExtractionTests(unittest.TestCase):
             ("Alice Brown", "PERSON"),
             ("Brown", "ORG"),
         ]
-        with patch("dashboard.analysis.extract_mentions", return_value=[mentions]) as extract:
+        with patch("dashboard.entity_analysis.extract_mentions", return_value=[mentions]) as extract:
             result = get_most_common_entities(
                 [{"text": "article"}, {}, {"text": " "}, {"text": None}],
                 limit=None,
@@ -106,7 +107,7 @@ class EntityExtractionTests(unittest.TestCase):
             {"text": "second", "publication_date": "2026-11-03T10:00:00Z"},
         ]
         with patch(
-            "dashboard.analysis.extract_mentions",
+            "dashboard.entity_analysis.extract_mentions",
             side_effect=[
                 [[("Jane Smith", "PERSON"), ("Smith", "PERSON")]],
                 [[("John Smith", "PERSON"), ("Smith", "PERSON")]],

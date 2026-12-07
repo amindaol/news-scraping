@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from dashboard.analysis import _attention_change, count_entities_over_time
+from dashboard.temporal_analysis import _attention_change, count_entities_over_time
 from dashboard.visualizations import display_animated_tagcloud
 from entity_extraction import make_extraction_record
 
